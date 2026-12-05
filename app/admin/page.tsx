@@ -113,14 +113,24 @@ export default function AdminDashboard() {
     }
   }, [isLoggedIn]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === "admin" && (password === "admin123" || password === "admin")) {
-      setIsLoggedIn(true);
-      localStorage.setItem("admin_logged_in", "true");
-      setLoginError("");
-    } else {
-      setLoginError("Kredensial salah. Gunakan username: admin dan password: admin");
+    setLoginError("");
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setIsLoggedIn(true);
+        localStorage.setItem("admin_logged_in", "true");
+      } else {
+        setLoginError(json.message || "Username atau password salah.");
+      }
+    } catch {
+      setLoginError("Tidak dapat menghubungi server. Coba lagi sebentar.");
     }
   };
 
@@ -196,7 +206,7 @@ export default function AdminDashboard() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder="Masukkan username admin"
                 className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white text-xs font-medium focus:ring-2 focus:ring-blue-400 outline-none"
                 autoFocus
               />
@@ -207,7 +217,7 @@ export default function AdminDashboard() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="admin"
+                placeholder="Masukkan password admin"
                 className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white text-xs font-medium focus:ring-2 focus:ring-blue-400 outline-none"
               />
             </div>

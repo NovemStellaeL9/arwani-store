@@ -1131,21 +1131,6 @@ const rawPresets: RawProductPreset[] = [
     "isPopular": false
   },
   {
-    "id": "50gbTri-75",
-    "code": "50gbTri",
-    "name": "50gbTri",
-    "operator": "Tri",
-    "packageCategory": "Bulanan",
-    "category": "LAINNYA_CAT_26",
-    "costPrice": 87000,
-    "validity": "28 - 30 Hari",
-    "quota": "50GB",
-    "desc": "50GB resmi server pusat. Masa aktif 28 - 30 Hari.",
-    "stock": 999,
-    "isAvailable": true,
-    "isPopular": true
-  },
-  {
     "id": "FXMINI10GB1-76",
     "code": "FXMINI10GB1",
     "name": "FLEXMINI 10GB, 1 H",
@@ -2515,7 +2500,7 @@ export const products: Product[] = rawPresets.map((item) => {
     quota: item.quota,
     desc: item.desc,
     stock: item.stock,
-    isAvailable: true,
+    isAvailable: item.isAvailable ?? true,
     isPopular: item.isPopular ?? false,
   };
 });

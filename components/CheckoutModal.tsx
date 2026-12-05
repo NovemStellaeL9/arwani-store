@@ -9,6 +9,7 @@ import {
   getOperatorMeta,
   getWaPaymentConfirmationLink,
 } from "@/utils/helpers";
+import { getQuotaDetail, AKRAB_AREA_EXPLANATION } from "@/lib/quotaDetail";
 import {
   X,
   Smartphone,
@@ -71,6 +72,7 @@ export default function CheckoutModal({
 
   const currentOp = detectOperator(phoneNumber) || product.operator;
   const opMeta = getOperatorMeta(currentOp);
+  const quotaDetail = getQuotaDetail(product);
 
   const handleCopy = (text: string, label: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -81,10 +83,36 @@ export default function CheckoutModal({
   };
 
   const handleProceedToPayment = async () => {
-    const cleanPhone = phoneNumber.replace(/[^0-9]/g, "");
-    if (cleanPhone.length < 4) {
-      setErrorMessage("Silakan masukkan nomor telepon tujuan minimal 4 digit.");
-      return;
+    let cleanPhone = phoneNumber.replace(/[^0-9]/g, "");
+    if (cleanPhone.startsWith("62")) {
+      cleanPhone = "0" + cleanPhone.slice(2);
+    }
+
+    const phoneOperators = ["Telkomsel", "Indosat", "XL", "Axis", "Tri", "Smartfren", "DANA"];
+
+    if (product.operator === "PLN") {
+      if (!/^\d{11,12}$/.test(cleanPhone)) {
+        setErrorMessage("Nomor meter PLN harus 11 atau 12 digit angka.");
+        return;
+      }
+    } else {
+      if (!/^08\d{8,11}$/.test(cleanPhone)) {
+        setErrorMessage(
+          "Nomor tujuan tidak valid. Gunakan nomor HP Indonesia yang diawali 08 dan berisi 10 sampai 13 digit."
+        );
+        return;
+      }
+      const destinationOperator = detectOperator(cleanPhone);
+      if (
+        destinationOperator &&
+        phoneOperators.includes(product.operator) &&
+        destinationOperator !== product.operator
+      ) {
+        setErrorMessage(
+          `Nomor tujuan terdeteksi sebagai ${destinationOperator}, sedangkan paket ini untuk ${product.operator}. Periksa lagi nomor tujuan atau pilih paket ${destinationOperator}.`
+        );
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -164,7 +192,7 @@ export default function CheckoutModal({
             <>
               {/* Phone Input Confirmation */}
               <div className="bg-[#101c38] p-3.5 rounded-2xl border border-white/10 space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                <label htmlFor="checkout-destination" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
                   <span className="flex items-center gap-1">
                     <Smartphone className="w-3.5 h-3.5 text-blue-400" />
                     Nomor Tujuan Pengisian
@@ -175,6 +203,7 @@ export default function CheckoutModal({
                 </label>
                 <div>
                   <input
+                    id="checkout-destination"
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ""))}
@@ -223,6 +252,69 @@ export default function CheckoutModal({
                     {product.quota}
                   </span>
                 </div>
+
+                {quotaDetail && (
+                  <div className="pt-3 border-t border-white/5 space-y-2.5">
+                    <p className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                      Kuota yang Didapat
+                    </p>
+
+                    {quotaDetail.areaBreakdown && (
+                      <div className="space-y-1.5">
+                        {quotaDetail.areaBreakdown.map((row) => (
+                          <div
+                            key={row.area}
+                            className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2 text-xs"
+                          >
+                            <span className="text-slate-300">{row.area}</span>
+                            <span className="font-bold text-white">{row.quota}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      {AKRAB_AREA_EXPLANATION}
+                    </p>
+
+                    {quotaDetail.benefits && (
+                      <div>
+                        <p className="text-xs font-bold text-slate-300">Benefit:</p>
+                        <ul className="mt-1 space-y-1 text-xs text-slate-400">
+                          {quotaDetail.benefits.map((benefit) => (
+                            <li key={benefit} className="flex gap-1.5">
+                              <span aria-hidden="true" className="text-blue-400">•</span>
+                              <span>{benefit}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {quotaDetail.notes && (
+                      <div>
+                        <p className="text-xs font-bold text-slate-300">Catatan:</p>
+                        <ul className="mt-1 space-y-1 text-xs text-slate-400">
+                          {quotaDetail.notes.map((note) => (
+                            <li key={note} className="flex gap-1.5">
+                              <span aria-hidden="true" className="text-blue-400">•</span>
+                              <span>{note}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {quotaDetail.warning && (
+                      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+                        <p className="text-[10px] text-amber-200 leading-relaxed">
+                          {quotaDetail.warning}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Info Pembayaran Langsung (QRIS + GoPay) */}
@@ -475,6 +567,12 @@ export default function CheckoutModal({
                 <p className="text-xs text-slate-300 mt-1">
                   Admin sedang memverifikasi bukti transfer dan kuota akan segera terisi.
                 </p>
+                <p className="text-xs text-slate-400 mt-2">
+                  ID Pesanan: <span className="font-mono font-bold text-white">{currentOrder.refid}</span>
+                </p>
+                <p className="text-xs text-slate-400">
+                  Nomor Tujuan: <span className="font-mono font-bold text-white">{currentOrder.phoneNumber}</span>
+                </p>
               </div>
             </div>
           )}
@@ -499,13 +597,23 @@ export default function CheckoutModal({
           )}
 
           {step === "PAYMENT" && (
-            <button
-              type="button"
-              onClick={() => setStep("SUMMARY")}
-              className="w-full py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-xs font-bold transition-colors"
-            >
-              ← Kembali ke Ringkasan Pesanan
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setStep("SUCCESS")}
+                className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-bold transition-colors flex items-center justify-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Sudah Transfer dan Konfirmasi ke WhatsApp</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("SUMMARY")}
+                className="w-full py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-xs font-bold transition-colors"
+              >
+                Kembali ke Ringkasan Pesanan
+              </button>
+            </div>
           )}
 
           {step === "SUCCESS" && (
