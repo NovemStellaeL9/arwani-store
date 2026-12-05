@@ -5,6 +5,10 @@ import { Product } from "@/types/product";
 
 export const dynamic = "force-dynamic";
 
+function availableOnly(list: Product[]): Product[] {
+  return list.filter((p) => p.isAvailable !== false);
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -12,50 +16,45 @@ export async function GET(req: NextRequest) {
     const categoryParam = searchParams.get("category") || "";
     const queryParam = searchParams.get("query")?.toLowerCase() || "";
 
-    let allProducts: Product[] = [];
+    let allProducts: Product[] = availableOnly(presetProducts);
     let isLive = false;
 
     try {
       const liveList = await fetchLiveStock();
       if (Array.isArray(liveList) && liveList.length > 0) {
-        // Hanya produk dengan stok > 0 dan bukan Cek PLN
-        const validInStock = liveList.filter(
-          (p) => p.stock > 0 && p.name && !p.name.toLowerCase().includes("cek pln")
-        );
-
-        // Deduplikasi item ganda lintas kategori internal provider
         const seen = new Set<string>();
-        const uniqueProducts: Product[] = [];
+        const liveProducts: Product[] = [];
 
-        validInStock.forEach((p, idx) => {
-          const nameTrim = (p.name || "").trim().toLowerCase();
-          const dedupeKey = `${nameTrim}::${p.price}`;
+        liveList.forEach((p, idx) => {
+          const mapped = mapLiveProductToApp(p, idx);
+          const dedupeKey = `${mapped.code.toLowerCase()}::${mapped.operator}::${mapped.packageCategory}`;
           if (!seen.has(dedupeKey)) {
             seen.add(dedupeKey);
-            uniqueProducts.push(mapLiveProductToApp(p, idx));
+            liveProducts.push(mapped);
           }
         });
 
-        allProducts = uniqueProducts;
+        // Live menggantikan preset hanya untuk kode yang sama. Preset dengan
+        // kode lain tetap tampil agar katalog tidak menyusut saat provider
+        // mengembalikan daftar yang lebih pendek.
+        const liveCodes = new Set(liveProducts.map((p) => p.code.toLowerCase()));
+        const presetOnly = availableOnly(presetProducts).filter(
+          (p) => !liveCodes.has(p.code.toLowerCase())
+        );
+        allProducts = availableOnly([...liveProducts, ...presetOnly]);
         isLive = true;
-      } else {
-        allProducts = presetProducts;
       }
     } catch {
-      allProducts = presetProducts;
+      allProducts = availableOnly(presetProducts);
     }
 
-    // Filter berdasarkan Operator
     let filtered = allProducts;
     if (operatorParam && operatorParam !== "Semua") {
       filtered = filtered.filter(
-        (p) =>
-          p.operator.toLowerCase() === operatorParam.toLowerCase() ||
-          p.name.toLowerCase().includes(operatorParam.toLowerCase())
+        (p) => p.operator.toLowerCase() === operatorParam.toLowerCase()
       );
     }
 
-    // Filter berdasarkan Kategori Paket
     if (categoryParam && categoryParam !== "Semua") {
       filtered = filtered.filter(
         (p) =>
@@ -64,7 +63,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Filter berdasarkan kata kunci pencarian
     if (queryParam) {
       filtered = filtered.filter(
         (p) =>
@@ -88,7 +86,7 @@ export async function GET(req: NextRequest) {
       {
         success: false,
         message,
-        products: presetProducts,
+        products: availableOnly(presetProducts),
         isLive: false,
       },
       { status: 500 }

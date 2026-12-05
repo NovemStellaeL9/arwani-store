@@ -15,6 +15,7 @@ const CATEGORIES: { id: PackageCategory; label: string }[] = [
   { id: "Harian", label: "Harian" },
   { id: "Mingguan", label: "Mingguan" },
   { id: "Combo", label: "Combo" },
+  { id: "Unlimited", label: "Unlimited" },
   { id: "Masa Aktif", label: "Masa Aktif" },
 ];
 

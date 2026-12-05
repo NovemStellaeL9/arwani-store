@@ -24,8 +24,11 @@ export default function PWAInstallBanner() {
       // Show iOS instructions if not in standalone
       const dismissed = sessionStorage.getItem("pwa-ios-dismissed");
       if (!dismissed) {
-        setIsIOS(true);
-        setShowBanner(true);
+        const timer = setTimeout(() => {
+          setIsIOS(true);
+          setShowBanner(true);
+        }, 0);
+        return () => clearTimeout(timer);
       }
       return;
     }

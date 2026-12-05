@@ -19,17 +19,20 @@ import {
   Users,
   ShieldAlert,
   Layers,
+  Infinity as InfinityIcon,
 } from "lucide-react";
 
 const OPERATORS: OperatorName[] = [
   "Semua",
-  "XL",
-  "Indosat",
-  "Tri",
-  "Axis",
   "Telkomsel",
+  "Indosat",
+  "XL",
+  "Axis",
+  "Tri",
+  "Smartfren",
   "PLN",
   "DANA",
+  "Lainnya",
 ];
 
 const CATEGORIES: {
@@ -42,6 +45,7 @@ const CATEGORIES: {
   { id: "Harian", label: "Harian", icon: Clock },
   { id: "Mingguan", label: "Mingguan", icon: CalendarDays },
   { id: "Combo", label: "Combo / Akrab", icon: Users },
+  { id: "Unlimited", label: "Unlimited", icon: InfinityIcon },
   { id: "Masa Aktif", label: "Masa Aktif", icon: ShieldAlert },
 ];
 
@@ -76,36 +80,37 @@ function CatalogContent() {
     if (queryParam) setSearchQuery(queryParam);
   }, [searchParams]);
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoading(true);
-      setLoadError("");
-      try {
-        const res = await fetch("/api/products");
-        const json = await res.json();
-        if (json.success && Array.isArray(json.products)) {
-          setAllProducts(json.products);
-        } else {
-          throw new Error(json.message || "Gagal memuat produk.");
+  const fetchProducts = React.useCallback(async () => {
+    setIsLoading(true);
+    setLoadError("");
+    try {
+      const res = await fetch("/api/products");
+      const json = await res.json();
+      if (Array.isArray(json.products) && json.products.length > 0) {
+        setAllProducts(json.products);
+        if (!json.success) {
+          setLoadError("Data live belum dapat dimuat. Menampilkan katalog cadangan dari server.");
         }
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Koneksi terputus saat memuat katalog produk.";
-        setLoadError(msg);
-      } finally {
-        setIsLoading(false);
+      } else {
+        throw new Error(json.message || "Gagal memuat produk.");
       }
-    };
-
-    fetchProducts();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Koneksi terputus saat memuat katalog produk.";
+      setLoadError(msg);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const filteredProducts = useMemo(() => {
     let list = allProducts.filter((p) => {
+      if (p.isAvailable === false) return false;
       if (activeOperator !== "Semua") {
-        const matchOp =
-          p.operator.toLowerCase() === activeOperator.toLowerCase() ||
-          p.name.toLowerCase().includes(activeOperator.toLowerCase());
-        if (!matchOp) return false;
+        if (p.operator !== activeOperator) return false;
       }
 
       if (activeCategory !== "Semua") {
@@ -148,7 +153,7 @@ function CatalogContent() {
         <div>
           <h1 className="text-base font-black tracking-wide">Katalog Produk Tersedia</h1>
           <p className="text-[11px] text-slate-400">
-            Hanya produk dengan stok aktif dari server pusat
+            Semua produk dari server pusat. Produk yang habis ditandai pada kartunya.
           </p>
         </div>
       </div>
@@ -245,7 +250,7 @@ function CatalogContent() {
 
       {/* Info Count */}
       <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-        <span>Menampilkan {filteredProducts.length} Produk Aktif</span>
+        <span>Menampilkan {filteredProducts.length} produk</span>
         {(activeOperator !== "Semua" || activeCategory !== "Semua" || searchQuery) && (
           <button
             onClick={() => {
@@ -262,9 +267,21 @@ function CatalogContent() {
 
       {/* Error / Loading / Content */}
       {loadError && (
-        <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-400 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>{loadError}</span>
+        <div
+          role="alert"
+          className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-400 flex items-center justify-between gap-2"
+        >
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            {loadError}
+          </span>
+          <button
+            type="button"
+            onClick={fetchProducts}
+            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-200 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+          >
+            Coba Lagi
+          </button>
         </div>
       )}
 
@@ -298,7 +315,7 @@ function CatalogContent() {
         <div className="bg-[#0e1a34] border border-white/10 rounded-3xl p-8 text-center space-y-3 my-4">
           <p className="text-sm font-bold text-white">Tidak ada paket yang cocok.</p>
           <p className="text-xs text-slate-400">
-            Hanya produk dengan stok aktif dari server pusat yang ditampilkan.
+            Coba ubah kata kunci, operator, atau kategori yang dipilih.
           </p>
         </div>
       )}

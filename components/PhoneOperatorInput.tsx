@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Phone, CheckCircle2, X, Smartphone, AlertCircle } from "lucide-react";
+import { Phone, CheckCircle2, X, Smartphone } from "lucide-react";
 import { detectOperator, getOperatorMeta } from "@/utils/helpers";
 import { OperatorName } from "@/types/product";
 
@@ -14,13 +14,13 @@ interface PhoneOperatorInputProps {
   onOperatorSelectManual?: (op: OperatorName) => void;
 }
 
-// Hanya operator yang benar-benar TERSEDIA di server pusat
 const AVAILABLE_OPERATORS: OperatorName[] = [
-  "XL",
-  "Indosat",
-  "Tri",
-  "Axis",
   "Telkomsel",
+  "Indosat",
+  "XL",
+  "Axis",
+  "Tri",
+  "Smartfren",
 ];
 
 export default function PhoneOperatorInput({
@@ -31,8 +31,7 @@ export default function PhoneOperatorInput({
   onOperatorSelectManual,
 }: PhoneOperatorInputProps) {
   const rawOp = detectOperator(phoneNumber);
-  const isSmartfren = rawOp === "Smartfren";
-  const currentOp = detectedOperator || (rawOp !== "Smartfren" ? (rawOp as OperatorName) : "") || "";
+  const currentOp = detectedOperator || (rawOp as OperatorName) || "";
   const meta = currentOp ? getOperatorMeta(currentOp) : null;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,10 +104,6 @@ export default function PhoneOperatorInput({
                 {currentOp}
               </span>
             </div>
-          ) : isSmartfren ? (
-            <span className="text-[10px] font-bold text-rose-400 uppercase px-2 py-1 bg-rose-500/10 rounded-lg border border-rose-500/20">
-              Smartfren
-            </span>
           ) : (
             <span className="text-[10px] font-bold text-slate-500 uppercase px-2 py-1 bg-white/5 rounded-lg">
               Prefix 4 Digit
@@ -119,18 +114,11 @@ export default function PhoneOperatorInput({
 
       {/* Helper text / Status */}
       <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
-        {isSmartfren ? (
-          <span className="text-amber-400 flex items-center gap-1 text-[11px] font-medium">
-            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-            Layanan Smartfren sedang tidak tersedia dari server pusat.
-          </span>
-        ) : (
-          <span>
-            {currentOp
-              ? `Paket ${currentOp} langsung difilter otomatis.`
-              : "Ketik 4 digit nomor untuk filter otomatis operator."}
-          </span>
-        )}
+        <span>
+          {currentOp
+            ? `Paket ${currentOp} langsung difilter otomatis.`
+            : "Ketik 4 digit nomor untuk filter otomatis operator."}
+        </span>
         {phoneNumber.length > 0 && (
           <span className="font-mono text-[10px] text-slate-400">
             {phoneNumber.length} digit
@@ -143,7 +131,7 @@ export default function PhoneOperatorInput({
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
           Pilih Operator Tersedia di Server:
         </p>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {AVAILABLE_OPERATORS.map((op) => {
             const isSelected = currentOp === op;
             const opMeta = getOperatorMeta(op);

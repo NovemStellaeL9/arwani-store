@@ -37,15 +37,6 @@ export interface Product {
   isPopular?: boolean;
 }
 
-export interface GroupedProduct {
-  id: string;
-  category: string;
-  name: string;
-  desc: string;
-  price: number;
-  variants: Product[];
-}
-
 export type PaymentMethod =
   | "QRIS"
   | "BCA_VA"

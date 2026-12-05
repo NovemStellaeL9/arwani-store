@@ -17,6 +17,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [isLive, setIsLive] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,16 +25,25 @@ export default function Home() {
 
   const loadProducts = async () => {
     setIsLoading(true);
+    setLoadError("");
     try {
       const res = await fetch("/api/products");
       const json = await res.json();
-      if (json.success && Array.isArray(json.products)) {
+      if (Array.isArray(json.products) && json.products.length > 0) {
+        // Produk cadangan dari server tetap dipakai walau status live gagal,
+        // agar etalase tidak kosong saat provider bermasalah.
         setAllProducts(json.products);
         setIsLive(json.isLive ?? false);
         setLastUpdated(new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
+        if (!json.success) {
+          setLoadError("Data live belum dapat dimuat. Menampilkan katalog cadangan dari server.");
+        }
+      } else if (!json.success) {
+        throw new Error(json.message || "Gagal memuat produk.");
       }
     } catch (err) {
-      console.error("Gagal memuat produk:", err);
+      const msg = err instanceof Error ? err.message : "Koneksi terputus saat memuat produk.";
+      setLoadError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -51,11 +61,9 @@ export default function Home() {
 
   const filteredProducts = useMemo(() => {
     return allProducts.filter((p) => {
+      if (p.isAvailable === false) return false;
       if (detectedOperator && detectedOperator !== "Semua") {
-        const matchOp =
-          p.operator.toLowerCase() === detectedOperator.toLowerCase() ||
-          p.name.toLowerCase().includes(detectedOperator.toLowerCase());
-        if (!matchOp) return false;
+        if (p.operator !== detectedOperator) return false;
       }
       if (activeCategory !== "Semua") {
         if (p.packageCategory !== activeCategory) return false;
@@ -113,7 +121,8 @@ export default function Home() {
                 <button
                   onClick={loadProducts}
                   disabled={isLoading}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors disabled:opacity-40"
+                  aria-label="Muat ulang stok produk"
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                   title="Refresh stok"
                 >
                   <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />
@@ -138,7 +147,7 @@ export default function Home() {
                   </div>
 
                   {/* Per-operator breakdown */}
-                  {["Telkomsel", "Indosat", "XL", "Axis", "Tri"].map(op => {
+                  {["Telkomsel", "Indosat", "XL", "Axis", "Tri", "Smartfren", "PLN", "DANA", "Lainnya"].map(op => {
                     const count = allProducts.filter(p => p.operator === op).length;
                     return (
                       <div key={op} className="flex items-center justify-between">
@@ -184,7 +193,11 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <label htmlFor="home-search" className="sr-only">
+                  Cari paket data
+                </label>
                 <input
+                  id="home-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -213,6 +226,25 @@ export default function Home() {
               </span>
             </div>
 
+            {loadError && (
+              <div
+                role="alert"
+                className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-300 flex items-center justify-between gap-3"
+              >
+                <span className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  {loadError}
+                </span>
+                <button
+                  type="button"
+                  onClick={loadProducts}
+                  className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-200 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            )}
+
             {/* Product Grid */}
             {isLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
@@ -237,9 +269,13 @@ export default function Home() {
                   <AlertCircle className="w-5 h-5 text-slate-400" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">Tidak ada paket</h3>
+                  <h3 className="text-sm font-bold text-white">
+                    {loadError && allProducts.length === 0 ? "Produk belum dapat dimuat" : "Tidak ada paket"}
+                  </h3>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    Coba ubah filter atau pilih operator lain.
+                    {loadError && allProducts.length === 0
+                      ? "Periksa koneksi lalu coba muat ulang."
+                      : "Coba ubah filter atau pilih operator lain."}
                   </p>
                 </div>
                 <button

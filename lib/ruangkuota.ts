@@ -7,6 +7,9 @@ export interface RuangKuotaProduct {
   category: string;
   stock: number;
   price: number;
+  isAvailable?: boolean;
+  available?: boolean;
+  status?: string;
 }
 
 export interface PurchaseResult {
@@ -26,9 +29,7 @@ export interface PurchaseResult {
   raw: string;
 }
 
-export const RUANG_KUOTA_API_KEY =
-  process.env.RUANG_KUOTA_API_KEY ||
-  "e0c71040fb8a1f3730858c1d9cbb89db5bf1e40bd4088a2e5614c76bbe9a5838cd871a7bc2fe814ffc5146acec445cdf339cf7e906c9b1543557b110c7dc1d88459233f4e5096de6cc51cc";
+export const RUANG_KUOTA_API_KEY = process.env.RUANG_KUOTA_API_KEY || "";
 
 export const SERVICE_BASE_URL =
   process.env.RUANG_KUOTA_BASE_URL || "https://service.ruang-kuota.my.id";
@@ -69,6 +70,10 @@ export function parseReportString(text: string): PurchaseResult {
 }
 
 export async function fetchLiveStock(): Promise<RuangKuotaProduct[]> {
+  if (!RUANG_KUOTA_API_KEY) {
+    throw new Error("RUANG_KUOTA_API_KEY belum diatur di environment server");
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 7000);
 
@@ -96,11 +101,12 @@ export async function fetchLiveStock(): Promise<RuangKuotaProduct[]> {
       throw new Error("Format respon server produk tidak sesuai");
     }
 
-    // Filter KETAT: Hanya produk yang BENAR-BENAR TERSEDIA (stock > 0)
-    // dan bukan produk pengecekan (seperti 'Cek PLN')
-    return json.data.products.filter(
-      (p) => p.stock > 0 && p.name && !p.name.toLowerCase().includes("cek pln")
-    );
+    // Produk stok 0 tetap diteruskan agar etalase bisa menandainya sebagai habis.
+    // Hanya produk pengecekan internal provider yang dibuang.
+    return json.data.products.filter((p) => {
+      const nameLower = (p.name || "").toLowerCase();
+      return Boolean(p.code) && !nameLower.includes("cek pln");
+    });
   } catch (err: unknown) {
     clearTimeout(timeoutId);
     throw err;
@@ -153,75 +159,73 @@ export async function checkPurchaseStatus(params: {
  * Memetakan produk live dari provider menjadi format Product aplikasi
  * dengan kalkulasi harga jual akhir (Selling Price) via calculateSellingPrice(costPrice).
  */
+function wordTokens(text: string): string[] {
+  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
 export function mapLiveProductToApp(p: RuangKuotaProduct, index: number): Product {
   let name = (p.name || "").trim();
-  if (p.code === "50gbTri" && !name) {
+  if (!name && p.code === "50gbTri") {
     name = "Tri Data Happy 50GB, 28 Hari";
+  }
+  if (!name) {
+    name = `Paket ${p.code}`;
   }
 
   const nameLower = name.toLowerCase();
-  const catUpper = (p.category || "").toUpperCase();
+  const nameTokens = wordTokens(name);
+  const catTokens = wordTokens(p.category || "");
+  const hasWord = (word: string) =>
+    nameTokens.includes(word) || catTokens.includes(word);
+  const hasTokenPrefix = (prefix: string) =>
+    nameTokens.some((t) => t.startsWith(prefix)) ||
+    catTokens.some((t) => t.startsWith(prefix));
 
+  // Urutan penting: PLN dicek sebelum Tri agar kata "listrik" tidak tertarik
+  // ke Tri, dan pencocokan memakai token utuh, bukan potongan substring.
   let operator: OperatorName = "Lainnya";
-  if (nameLower.includes("telkomsel") || catUpper.includes("TELKOMSEL")) {
+  if (hasWord("pln") || hasWord("listrik")) {
+    operator = "PLN";
+  } else if (hasWord("smartfren")) {
+    operator = "Smartfren";
+  } else if (hasWord("telkomsel") || hasWord("byu")) {
     operator = "Telkomsel";
-  } else if (
-    nameLower.includes("indosat") ||
-    catUpper.includes("INDOSAT") ||
-    nameLower.includes("im3") ||
-    nameLower.includes("freedom")
-  ) {
+  } else if (hasWord("indosat") || hasWord("im3") || hasWord("freedom")) {
     operator = "Indosat";
-  } else if (nameLower.includes("axis") || catUpper.includes("AXIS")) {
+  } else if (hasWord("axis")) {
     operator = "Axis";
+  } else if (hasWord("tri")) {
+    operator = "Tri";
   } else if (
-    nameLower.includes("flex") ||
-    nameLower.includes("akrab") ||
-    nameLower.includes("ark") ||
-    catUpper.includes("XL") ||
-    catUpper.startsWith("AKRAB") ||
-    nameLower.includes("pulsa")
+    hasWord("xl") ||
+    hasWord("akrab") ||
+    hasTokenPrefix("flex")
   ) {
     operator = "XL";
-  } else if (nameLower.includes("tri") || catUpper.includes("TRI")) {
-    operator = "Tri";
-  } else if (nameLower.includes("pln") || catUpper.includes("PLN")) {
-    operator = "PLN";
-  } else if (nameLower.includes("dana")) {
+  } else if (hasWord("dana")) {
     operator = "DANA";
   }
+
+  const daysMatch = nameLower.match(/(\d{1,3})\s*(hari|h)\b/);
+  const validityDays = daysMatch ? Number(daysMatch[1]) : null;
 
   let packageCategory: PackageCategory = "Bulanan";
   if (nameLower.includes("masa aktif")) {
     packageCategory = "Masa Aktif";
-  } else if (
-    nameLower.includes("1 h") ||
-    nameLower.includes("1 hari") ||
-    nameLower.includes("2 h") ||
-    nameLower.includes("2 hari") ||
-    nameLower.includes("3 h") ||
-    nameLower.includes("3 hari") ||
-    nameLower.includes("5 h") ||
-    nameLower.includes("5 hari")
-  ) {
+  } else if (nameLower.includes("unlimited") || hasWord("fup")) {
+    packageCategory = "Unlimited";
+  } else if (validityDays !== null && validityDays <= 6) {
     packageCategory = "Harian";
-  } else if (
-    nameLower.includes("7 h") ||
-    nameLower.includes("7 hari") ||
-    nameLower.includes("14 hari")
-  ) {
+  } else if (validityDays !== null && validityDays <= 21) {
     packageCategory = "Mingguan";
   } else if (
-    nameLower.includes("akrab") ||
-    nameLower.includes("ark") ||
-    catUpper.startsWith("AKRAB") ||
-    nameLower.includes("v4") ||
-    nameLower.includes("v5") ||
-    nameLower.includes("v2")
+    hasWord("akrab") ||
+    catTokens.includes("akrab") ||
+    hasWord("v2") ||
+    hasWord("v4") ||
+    hasWord("v5")
   ) {
     packageCategory = "Combo";
-  } else if (nameLower.includes("unlimited") || nameLower.includes("fup")) {
-    packageCategory = "Unlimited";
   }
 
   // Quota match
@@ -232,23 +236,26 @@ export function mapLiveProductToApp(p: RuangKuotaProduct, index: number): Produc
   else if (packageCategory === "Masa Aktif") quota = "Masa Aktif";
   else if (nameLower.includes("pulsa")) quota = "Pulsa Transfer";
 
-  // Validity match
   let validity = "28 - 30 Hari";
   if (nameLower.includes("360 hari")) validity = "360 Hari";
   else if (nameLower.includes("180 hari")) validity = "180 Hari";
   else if (nameLower.includes("90 hari")) validity = "90 Hari";
   else if (nameLower.includes("4 bulan")) validity = "120 Hari";
-  else if (nameLower.includes("28 hari")) validity = "28 Hari";
-  else if (nameLower.includes("30 hari")) validity = "30 Hari";
-  else if (nameLower.includes("7 hari") || nameLower.includes("7 h")) validity = "7 Hari";
-  else if (nameLower.includes("5 hari") || nameLower.includes("5 h")) validity = "5 Hari";
-  else if (nameLower.includes("3 hari") || nameLower.includes("3 h")) validity = "3 Hari";
-  else if (nameLower.includes("2 hari") || nameLower.includes("2 h")) validity = "2 Hari";
-  else if (nameLower.includes("1 hari") || nameLower.includes("1 h")) validity = "1 Hari";
+  else if (validityDays !== null) validity = `${validityDays} Hari`;
 
   const costPrice = p.price;
   const sellingPrice = calculateSellingPrice(costPrice);
   const markup = sellingPrice - costPrice;
+  const stock = Number.isFinite(Number(p.stock)) ? Number(p.stock) : 0;
+
+  let isAvailable = true;
+  if (typeof p.isAvailable === "boolean") isAvailable = p.isAvailable;
+  else if (typeof p.available === "boolean") isAvailable = p.available;
+  else if (typeof p.status === "string") {
+    isAvailable = !["inactive", "nonaktif", "disabled", "unavailable"].includes(
+      p.status.toLowerCase()
+    );
+  }
 
   return {
     id: `LIVE-${p.code}-${index}`,
@@ -263,8 +270,8 @@ export function mapLiveProductToApp(p: RuangKuotaProduct, index: number): Produc
     validity,
     quota,
     desc: `${quota} resmi server pusat. Masa aktif ${validity}.`,
-    stock: p.stock,
-    isAvailable: true,
+    stock,
+    isAvailable,
     isPopular: costPrice >= 35000 && costPrice <= 90000,
   };
 }
