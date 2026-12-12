@@ -23,15 +23,26 @@ if (!globalStore.__arwani_webhooks) {
   globalStore.__arwani_webhooks = [];
 }
 
+// State machine transaksi. SUCCESS, FAILED, dan EXPIRED bersifat terminal:
+// tidak ada transisi keluar, sehingga replay tidak bisa menghidupkan lagi
+// order yang sudah selesai.
+const ALLOWED_TRANSITIONS: Record<TransactionStatus, TransactionStatus[]> = {
+  PENDING: ["PAID", "PROCESSING", "SUCCESS", "FAILED", "EXPIRED"],
+  PAID: ["PROCESSING", "SUCCESS", "FAILED"],
+  PROCESSING: ["SUCCESS", "FAILED"],
+  SUCCESS: [],
+  FAILED: [],
+  EXPIRED: [],
+};
+
 export function saveTransaction(tx: TransactionRecord): void {
   const list = globalStore.__arwani_transactions || [];
   const idx = list.findIndex((item) => item.refid === tx.refid);
   if (idx > -1) {
-    list[idx] = { ...list[idx], ...tx, updatedAt: new Date().toISOString() };
-  } else {
-    list.unshift(tx);
+    // Refid yang sudah ada tidak pernah ditimpa record baru.
+    return;
   }
-  // Simpan hingga 300 transaksi terakhir di memori
+  list.unshift(tx);
   if (list.length > 300) list.pop();
   globalStore.__arwani_transactions = list;
 }
@@ -45,30 +56,76 @@ export function updateTransactionStatus(
 ): TransactionRecord | null {
   const list = globalStore.__arwani_transactions || [];
   const idx = list.findIndex((item) => item.refid.toLowerCase() === refid.toLowerCase());
-  if (idx > -1) {
-    const updated: TransactionRecord = {
-      ...list[idx],
-      status,
-      statusLabel,
-      sn: sn || list[idx].sn,
-      message: message || list[idx].message,
+  if (idx === -1) return null;
+
+  const current = list[idx];
+  if (current.status === status) return { ...current };
+  if (!ALLOWED_TRANSITIONS[current.status].includes(status)) return null;
+
+  const updated: TransactionRecord = {
+    ...current,
+    status,
+    statusLabel,
+    sn: sn || current.sn,
+    message: message || current.message,
+    updatedAt: new Date().toISOString(),
+  };
+  list[idx] = updated;
+  globalStore.__arwani_transactions = list;
+  return { ...updated };
+}
+
+/**
+ * Klaim atomik untuk fulfillment: hanya pemanggil pertama yang berhasil
+ * memindahkan order PENDING yang belum kedaluwarsa ke PAID. Replay atau
+ * webhook duplikat menerima claimed=false dan tidak boleh purchase lagi.
+ * Cek-dan-ubah berjalan sinkron tanpa await di tengah.
+ */
+export function claimTransactionForFulfillment(refid: string): {
+  claimed: boolean;
+  transaction: TransactionRecord | null;
+} {
+  const list = globalStore.__arwani_transactions || [];
+  const idx = list.findIndex((item) => item.refid.toLowerCase() === refid.toLowerCase());
+  if (idx === -1) return { claimed: false, transaction: null };
+
+  const current = list[idx];
+  if (current.status !== "PENDING") {
+    return { claimed: false, transaction: { ...current } };
+  }
+  if (new Date(current.expiredAt).getTime() <= Date.now()) {
+    const expired: TransactionRecord = {
+      ...current,
+      status: "EXPIRED",
+      statusLabel: "Kedaluwarsa",
+      message: "Batas waktu pembayaran telah berakhir.",
       updatedAt: new Date().toISOString(),
     };
-    list[idx] = updated;
+    list[idx] = expired;
     globalStore.__arwani_transactions = list;
-    return updated;
+    return { claimed: false, transaction: { ...expired } };
   }
-  return null;
+
+  const claimedTx: TransactionRecord = {
+    ...current,
+    status: "PAID",
+    statusLabel: "Pembayaran Terverifikasi",
+    updatedAt: new Date().toISOString(),
+  };
+  list[idx] = claimedTx;
+  globalStore.__arwani_transactions = list;
+  return { claimed: true, transaction: { ...claimedTx } };
 }
 
 export function getTransactions(): TransactionRecord[] {
-  return globalStore.__arwani_transactions || [];
+  return (globalStore.__arwani_transactions || []).map((tx) => ({ ...tx }));
 }
 
 export function findTransaction(refid: string): TransactionRecord | undefined {
-  return (globalStore.__arwani_transactions || []).find(
-    (tx) => tx.refid.toLowerCase() === refid.toLowerCase()
+  const tx = (globalStore.__arwani_transactions || []).find(
+    (item) => item.refid.toLowerCase() === refid.toLowerCase()
   );
+  return tx ? { ...tx } : undefined;
 }
 
 export function logWebhook(entry: Omit<WebhookLog, "id" | "receivedAt">): WebhookLog {

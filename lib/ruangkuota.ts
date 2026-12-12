@@ -134,27 +134,6 @@ export async function executePurchase(params: {
   return parseReportString(text);
 }
 
-export async function checkPurchaseStatus(params: {
-  refid: string;
-  productcode?: string;
-  phonenumber?: string;
-}): Promise<PurchaseResult> {
-  const query = new URLSearchParams({
-    apikey: RUANG_KUOTA_API_KEY,
-    refid: params.refid,
-    productcode: params.productcode || "CHECK",
-    phonenumber: params.phonenumber || "08000000000",
-  });
-
-  const response = await fetch(`${SERVICE_BASE_URL}/user/purchase?${query.toString()}`, {
-    method: "GET",
-    cache: "no-store",
-  });
-
-  const text = await response.text();
-  return parseReportString(text);
-}
-
 /**
  * Memetakan produk live dari provider menjadi format Product aplikasi
  * dengan kalkulasi harga jual akhir (Selling Price) via calculateSellingPrice(costPrice).

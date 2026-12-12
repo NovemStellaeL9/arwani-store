@@ -12,7 +12,6 @@ import {
   CreditCard,
   Send,
   RefreshCw,
-  CheckCircle2,
   Copy,
   Check,
   Lock,
@@ -23,7 +22,7 @@ interface MemberInfo {
   apiKeyMasked: string;
   userId: string;
   username: string;
-  saldo: number;
+  saldo: number | null;
   totalProducts: number;
   webhookUrl: string;
   webhookEndpoint: string;
@@ -55,18 +54,18 @@ export default function AdminDashboard() {
   const [simStatus, setSimStatus] = useState<"00" | "01" | "02">("00");
   const [copiedText, setCopiedText] = useState("");
 
-  // Provider configuration state
   const [providerType, setProviderType] = useState("Ruang Kuota");
-  const [apiKeyInput, setApiKeyInput] = useState("");
-  const [configSaved, setConfigSaved] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const auth = localStorage.getItem("admin_logged_in") === "true";
-      setIsLoggedIn(auth);
-      const savedKey = localStorage.getItem("custom_provider_key");
-      if (savedKey) setApiKeyInput(savedKey);
-    }
+    // Sesi admin diverifikasi server lewat cookie httpOnly, bukan flag lokal.
+    // Sekalian bersihkan sisa flag dan kunci provider lama di browser.
+    localStorage.removeItem("admin_logged_in");
+    localStorage.removeItem("custom_provider_key");
+    localStorage.removeItem("custom_provider_type");
+    fetch("/api/admin/session")
+      .then((res) => res.json())
+      .then((json) => setIsLoggedIn(Boolean(json.authenticated)))
+      .catch(() => setIsLoggedIn(false));
   }, []);
 
   const loadMemberInfo = async () => {
@@ -125,7 +124,6 @@ export default function AdminDashboard() {
       const json = await res.json();
       if (json.success) {
         setIsLoggedIn(true);
-        localStorage.setItem("admin_logged_in", "true");
       } else {
         setLoginError(json.message || "Username atau password salah.");
       }
@@ -134,9 +132,12 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/admin/session", { method: "DELETE" }).catch(() => undefined);
     setIsLoggedIn(false);
-    localStorage.removeItem("admin_logged_in");
+    setMemberInfo(null);
+    setTransactions([]);
+    setWebhookLogs([]);
   };
 
   const handleCopy = (text: string, label: string) => {
@@ -144,15 +145,6 @@ export default function AdminDashboard() {
       navigator.clipboard.writeText(text);
       setCopiedText(label);
       setTimeout(() => setCopiedText(""), 2000);
-    }
-  };
-
-  const handleSaveConfig = () => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("custom_provider_key", apiKeyInput);
-      localStorage.setItem("custom_provider_type", providerType);
-      setConfigSaved(true);
-      setTimeout(() => setConfigSaved(false), 2500);
     }
   };
 
@@ -447,35 +439,10 @@ export default function AdminDashboard() {
                 </select>
               </div>
 
-              {/* API Key */}
-              <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
-                  API Key / Secret Token Provider
-                </label>
-                <input
-                  type="password"
-                  value={apiKeyInput}
-                  onChange={(e) => setApiKeyInput(e.target.value)}
-                  placeholder="Masukkan API Key supplier Anda..."
-                  className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs font-mono text-white outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleSaveConfig}
-                  className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-600/30"
-                >
-                  Simpan Konfigurasi
-                </button>
-                {configSaved && (
-                  <span className="text-xs text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-4 h-4" />
-                    Tersimpan!
-                  </span>
-                )}
-              </div>
+              <p className="text-[11px] text-slate-400">
+                API key provider hanya diatur lewat environment server
+                (RUANG_KUOTA_API_KEY) dan tidak pernah disimpan di browser.
+              </p>
 
               {/* Status Saldo Server */}
               {memberInfo && (
@@ -488,9 +455,9 @@ export default function AdminDashboard() {
                     <span className="font-bold text-white">{memberInfo.username}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Sisa Saldo Deposit:</span>
+                    <span className="text-slate-400">Saldo Provider:</span>
                     <span className="font-mono font-black text-emerald-400">
-                      {formatRupiah(memberInfo.saldo)}
+                      {memberInfo.saldo === null ? "Tidak dicek dari panel" : formatRupiah(memberInfo.saldo)}
                     </span>
                   </div>
                   <div className="flex justify-between">
