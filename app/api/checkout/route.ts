@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
 import { getProductByCode, products as presetProducts } from "@/data/products";
 import { saveTransaction } from "@/lib/transactionStore";
 import { calculateSellingPrice } from "@/utils/helpers";
@@ -86,10 +87,12 @@ export async function POST(req: NextRequest) {
     const fee = 0; // Biaya layanan promo Rp 0
     const totalAmount = sellingPrice + fee;
 
-    // Buat RefID transaksi unik
+    // Buat RefID transaksi unik dan tidak mudah ditebak. Refid adalah
+    // kunci verifikasi webhook ke provider, jadi entropinya harus cukup:
+    // 8 byte acak kriptografis (16 hex), bukan 5 digit Math.random.
     const now = new Date();
     const dateStr = now.toISOString().slice(2, 10).replace(/-/g, "");
-    const rand = Math.floor(10000 + Math.random() * 90000);
+    const rand = randomBytes(8).toString("hex").toUpperCase();
     const refid = `ARW-${dateStr}-${rand}`;
 
     // Waktu kedaluwarsa 15 menit

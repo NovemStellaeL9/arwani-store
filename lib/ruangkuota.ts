@@ -113,7 +113,11 @@ export async function fetchLiveStock(): Promise<RuangKuotaProduct[]> {
   }
 }
 
-export async function executePurchase(params: {
+export function isProviderConfigured(): boolean {
+  return Boolean(RUANG_KUOTA_API_KEY && SERVICE_BASE_URL);
+}
+
+async function callPurchaseEndpoint(params: {
   productcode: string;
   phonenumber: string;
   refid: string;
@@ -125,13 +129,50 @@ export async function executePurchase(params: {
     refid: params.refid,
   });
 
-  const response = await fetch(`${SERVICE_BASE_URL}/user/purchase?${query.toString()}`, {
-    method: "GET",
-    cache: "no-store",
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${SERVICE_BASE_URL}/user/purchase?${query.toString()}`, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    const text = await response.text();
+    return parseReportString(text);
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
-  const text = await response.text();
-  return parseReportString(text);
+export async function executePurchase(params: {
+  productcode: string;
+  phonenumber: string;
+  refid: string;
+}): Promise<PurchaseResult> {
+  return callPurchaseEndpoint(params);
+}
+
+/**
+ * Verifikasi status transaksi ke provider via refid.
+ *
+ * Dokumentasi RuangKuota: mengirim ulang request /user/purchase dengan
+ * refid yang SAMA adalah cek status — tidak membuat order baru dan saldo
+ * tidak dipotong. Refid bersifat per-user, jadi hanya pemilik API key yang
+ * bisa membaca statusnya. Inilah dasar kepercayaan webhook: payload webhook
+ * sendiri tidak pernah dipercaya, status asli selalu ditanyakan ke provider.
+ *
+ * Catatan rate limit: provider memberlakukan cooldown 30 detik antar
+ * transaksi per akun. Cek status memakai endpoint yang sama, jadi panggilan
+ * verifikasi yang terlalu rapat bisa menjawab status 01 "harap tunggu".
+ * Pemanggil harus memperlakukan jawaban itu sebagai "belum jelas" dan
+ * mencoba lagi nanti, bukan sebagai kegagalan final.
+ */
+export async function checkPurchaseStatus(params: {
+  productcode: string;
+  phonenumber: string;
+  refid: string;
+}): Promise<PurchaseResult> {
+  return callPurchaseEndpoint(params);
 }
 
 /**
