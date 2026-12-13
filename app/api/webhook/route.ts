@@ -20,8 +20,11 @@ export const dynamic = "force-dynamic";
 /**
  * Webhook pembayaran — model kepercayaan verifikasi-refid.
  *
- * RuangKuota tidak mengirim signature/HMAC pada webhook-nya, jadi payload
- * webhook TIDAK PERNAH dipercaya: ia hanya pemicu. Sebelum fulfillment,
+ * RuangKuota mengirim webhook TANPA signature/apikey sebagai HTTP GET
+ * dengan parameter di query string (dokumentasi halaman Integrasi mereka).
+ * Endpoint ini menerima GET query params itu, plus POST defensif untuk
+ * pengirim lain. Payload webhook TIDAK PERNAH dipercaya: ia hanya pemicu.
+ * Sebelum fulfillment,
  * status asli transaksi selalu diverifikasi langsung ke provider memakai
  * API key kita + refid order yang tercatat di store (dokumentasi provider:
  * mengirim ulang refid yang sama = cek status, tanpa order baru dan tanpa
@@ -134,8 +137,44 @@ function redactBody(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function POST(req: NextRequest) {
+  const rawBody = await req.text();
+  return handleWebhook(req, rawBody, parseWebhookBody(rawBody));
+}
+
+/**
+ * Webhook provider datang sebagai GET dengan parameter di query string.
+ * GET tanpa parameter refid adalah permintaan log dari panel admin dan
+ * tetap wajib sesi admin.
+ */
+export async function GET(req: NextRequest) {
+  const params = req.nextUrl.searchParams;
+  const body: Record<string, unknown> = {};
+  params.forEach((value, key) => {
+    body[key] = value;
+  });
+  if (!extractRefid(body)) {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json(
+        { success: false, message: "Login admin diperlukan." },
+        { status: 401 }
+      );
+    }
+    const recentLogs = getWebhookLogs();
+    return NextResponse.json({
+      success: true,
+      totalLogs: recentLogs.length,
+      recentLogs,
+    });
+  }
+  return handleWebhook(req, params.toString(), body);
+}
+
+async function handleWebhook(
+  req: NextRequest,
+  rawBody: string,
+  body: Record<string, unknown>
+) {
   try {
-    const rawBody = await req.text();
     const admin = isAdminRequest(req);
 
     // HMAC opsional: hanya ditegakkan bila WEBHOOK_SECRET diset. Sesi admin
@@ -160,7 +199,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = parseWebhookBody(rawBody);
 
     const headersRecord: Record<string, string> = {};
     req.headers.forEach((value, key) => {
@@ -354,17 +392,3 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET(req: NextRequest) {
-  if (!isAdminRequest(req)) {
-    return NextResponse.json(
-      { success: false, message: "Login admin diperlukan." },
-      { status: 401 }
-    );
-  }
-  const recentLogs = getWebhookLogs();
-  return NextResponse.json({
-    success: true,
-    totalLogs: recentLogs.length,
-    recentLogs,
-  });
-}
