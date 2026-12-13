@@ -117,6 +117,32 @@ export function claimTransactionForFulfillment(refid: string): {
   return { claimed: true, transaction: { ...claimedTx } };
 }
 
+/**
+ * Lepas klaim fulfillment kembali ke PENDING. Dipakai bila verifikasi ke
+ * provider belum memberi jawaban final (masih diproses, rate limit, atau
+ * jaringan gagal), supaya webhook/cek berikutnya bisa mencoba lagi.
+ * Hanya order PAID hasil klaim yang bisa dilepas; status terminal dan
+ * PROCESSING tidak disentuh.
+ */
+export function releaseFulfillmentClaim(refid: string): TransactionRecord | null {
+  const list = globalStore.__arwani_transactions || [];
+  const idx = list.findIndex((item) => item.refid.toLowerCase() === refid.toLowerCase());
+  if (idx === -1) return null;
+
+  const current = list[idx];
+  if (current.status !== "PAID") return { ...current };
+
+  const released: TransactionRecord = {
+    ...current,
+    status: "PENDING",
+    statusLabel: "Menunggu Pembayaran",
+    updatedAt: new Date().toISOString(),
+  };
+  list[idx] = released;
+  globalStore.__arwani_transactions = list;
+  return { ...released };
+}
+
 export function getTransactions(): TransactionRecord[] {
   return (globalStore.__arwani_transactions || []).map((tx) => ({ ...tx }));
 }
