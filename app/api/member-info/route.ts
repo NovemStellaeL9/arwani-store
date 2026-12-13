@@ -1,41 +1,42 @@
-import { NextResponse } from "next/server";
-import { RUANG_KUOTA_API_KEY, fetchLiveStock, checkPurchaseStatus } from "@/lib/ruangkuota";
+import { NextRequest, NextResponse } from "next/server";
+import { RUANG_KUOTA_API_KEY, fetchLiveStock } from "@/lib/ruangkuota";
 import { getWebhookLogs, getTransactions } from "@/lib/transactionStore";
+import { isAdminRequest } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!isAdminRequest(req)) {
+    return NextResponse.json(
+      { success: false, message: "Login admin diperlukan." },
+      { status: 401 }
+    );
+  }
+
   try {
-    const products = await fetchLiveStock();
-
-    // Check balance via status query
-    const checkRes = await checkPurchaseStatus({
-      refid: "BALANCE_CHECK",
-    });
-
-    const maskedKey = `${RUANG_KUOTA_API_KEY.slice(0, 8)}...${RUANG_KUOTA_API_KEY.slice(-8)}`;
+    let totalProducts = 0;
+    try {
+      totalProducts = (await fetchLiveStock()).length;
+    } catch {
+      totalProducts = 0;
+    }
 
     return NextResponse.json({
       success: true,
-      apiKeyMasked: maskedKey,
-      userId: checkRes.userid || "4293",
-      username: checkRes.username || "Member Arwani",
-      saldo: checkRes.saldoakhir ?? 462,
-      totalProducts: products.length,
+      // Potongan kunci provider tidak pernah dikembalikan ke client.
+      apiKeyMasked: RUANG_KUOTA_API_KEY ? "•••••••• (terpasang di server)" : "belum diatur",
+      userId: "",
+      username: "Member Arwani",
+      saldo: null,
+      totalProducts,
       webhookUrl: "https://arwani-store.vercel.app/",
       webhookEndpoint: "https://arwani-store.vercel.app/api/webhook",
       totalTransactions: getTransactions().length,
       totalWebhooksReceived: getWebhookLogs().length,
-      serverTime: checkRes.time || new Date().toISOString(),
+      serverTime: new Date().toISOString(),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Gagal memuat informasi akun member.";
-    return NextResponse.json(
-      {
-        success: false,
-        message,
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

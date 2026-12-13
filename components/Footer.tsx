@@ -1,28 +1,21 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Layers, Search, Settings } from "lucide-react";
 import { getWaLink } from "@/utils/helpers";
 
-function subscribeAdminStatus(callback: () => void) {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-function getAdminSnapshot() {
-  if (typeof window === "undefined") return false;
-  return localStorage.getItem("admin_logged_in") === "true";
-}
-
-function getServerSnapshot() {
-  return false;
-}
-
 export default function Footer() {
   const pathname = usePathname();
-  const isAdmin = useSyncExternalStore(subscribeAdminStatus, getAdminSnapshot, getServerSnapshot);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/session")
+      .then((res) => res.json())
+      .then((json) => setIsAdmin(Boolean(json.authenticated)))
+      .catch(() => setIsAdmin(false));
+  }, [pathname]);
 
   const isActive = (path: string) => pathname === path;
 
