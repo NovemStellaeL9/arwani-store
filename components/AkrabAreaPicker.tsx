@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { MapPin, Search } from "lucide-react";
-import { AkrabArea, AKRAB_AREAS } from "@/lib/quotaDetail";
+import { AkrabArea } from "@/lib/quotaDetail";
 import { AKRAB_REGENCIES, AkrabRegency } from "@/lib/akrabAreaData";
 
 interface AkrabAreaPickerProps {
@@ -11,8 +11,8 @@ interface AkrabAreaPickerProps {
 }
 
 // Pemilih area nomor tujuan untuk cek kuota lokal Paket Akrab. Pengunjung
-// bisa mengetik nama kabupaten/kota dan areanya terdeteksi otomatis dari
-// dataset lib/akrabAreaData.ts, atau memilih Area 1-4 manual. Pilihan area
+// mengetik nama kabupaten/kota dan areanya terdeteksi otomatis dari
+// dataset lib/akrabAreaData.ts. Pilihan area
 // diteruskan ke useAkrabArea (?area= + localStorage) seperti sebelumnya.
 export default function AkrabAreaPicker({
   value,
@@ -22,10 +22,6 @@ export default function AkrabAreaPicker({
   const [selected, setSelected] = useState<AkrabRegency | null>(null);
   const [open, setOpen] = useState(false);
 
-  const options: { label: string; area: AkrabArea | null }[] = [
-    { label: "Semua Area", area: null },
-    ...AKRAB_AREAS.map((area) => ({ label: `Area ${area}`, area })),
-  ];
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -44,12 +40,6 @@ export default function AkrabAreaPicker({
     onChange(regency.area);
   };
 
-  const pickManual = (area: AkrabArea | null) => {
-    setSelected(null);
-    setQuery("");
-    setOpen(false);
-    onChange(area);
-  };
 
   return (
     <div className="bg-[#0d1b30] border border-amber-400/25 rounded-2xl p-3 mb-2.5">
@@ -69,6 +59,7 @@ export default function AkrabAreaPicker({
           onChange={(e) => {
             setQuery(e.target.value);
             setSelected(null);
+            if (!e.target.value.trim()) onChange(null);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
@@ -106,36 +97,12 @@ export default function AkrabAreaPicker({
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label="Pilih area nomor tujuan"
-        className="flex flex-wrap gap-1.5 mt-2"
-      >
-        {options.map((opt) => {
-          const active = value === opt.area;
-          return (
-            <button
-              key={opt.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => pickManual(opt.area)}
-              className={`min-h-11 px-3 rounded-xl text-[11px] font-black border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                active
-                  ? "bg-amber-400 text-[#060e1c] border-amber-400"
-                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
       <p className="text-[10px] text-slate-400 mt-2" aria-live="polite">
         {selected
           ? `${selected.name}, ${selected.province} — Area ${selected.area}. Kartu Akrab menampilkan kuota lokal untuk area itu.`
           : value
-            ? `Kartu Akrab menampilkan kuota lokal untuk Area ${value}.`
-            : "Ketik kabupaten/kota atau pilih area untuk melihat kuota lokal persisnya di tiap kartu Akrab."}
+            ? "Kartu Akrab menampilkan kuota lokal sesuai kabupaten/kota terpilih."
+            : "Ketik kabupaten/kota untuk melihat kuota lokal persisnya di tiap kartu Akrab."}
       </p>
     </div>
   );
