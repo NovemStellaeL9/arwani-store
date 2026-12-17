@@ -41,6 +41,9 @@ const AKRAB_VARIANT_NAMES = new Set([
   "MAX",
   "JUMBO",
   "ULTRA",
+  "BASIC MINUS",
+  "LARGE MINUS",
+  "MAX MINUS",
 ]);
 
 export function isAkrabProduct(
@@ -166,12 +169,17 @@ const AKRAB_CODE_TO_VARIANT: Record<string, string> = {
     ])
   ),
   RKA64: "JUMBO",
+  RKAM47: "BASIC MINUS",
+  RKAM55: "LARGE MINUS",
+  RKAM63: "MAX MINUS",
 };
 
 function formatVariantName(variant: string): string {
-  return /^V\d+$/.test(variant)
-    ? variant
-    : variant.charAt(0) + variant.slice(1).toLowerCase();
+  if (/^V\d+$/.test(variant)) return variant;
+  return variant
+    .split(" ")
+    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .join(" ");
 }
 
 export function getAkrabVariantName(
