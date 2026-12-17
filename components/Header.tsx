@@ -27,7 +27,9 @@ export default function Header({ totalStock, isLive }: HeaderProps) {
       <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-full">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
         <span className="text-[10px] font-bold text-emerald-400">
-          {isLive ? `${totalStock ?? "..."} produk live` : "Memuat..."}
+          {totalStock && totalStock > 0
+            ? `${totalStock} produk${isLive ? " live" : ""}`
+            : "Memuat..."}
         </span>
       </div>
 
