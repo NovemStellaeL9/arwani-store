@@ -105,7 +105,7 @@ export default function PhoneOperatorInput({
               </span>
             </div>
           ) : (
-            <span className="text-[10px] font-bold text-slate-500 uppercase px-2 py-1 bg-white/5 rounded-lg">
+            <span className="text-[10px] font-bold text-slate-300 uppercase px-2 py-1 bg-white/5 rounded-lg">
               Prefix 4 Digit
             </span>
           )}

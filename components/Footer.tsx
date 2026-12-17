@@ -22,7 +22,7 @@ export default function Footer() {
   return (
     <nav
       aria-label="Navigasi Utama Bawah"
-      className="fixed bottom-0 left-0 right-0 w-full max-w-md mx-auto backdrop-blur-xl bg-[#081225]/95 border-t border-white/10 rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.6)] px-4 py-2.5 flex justify-between items-center z-40 h-[4.75rem]"
+      className="fixed bottom-0 left-0 right-0 w-full bg-[#081225] border-t border-white/10 px-4 py-2.5 flex justify-between items-center z-40 h-[4.75rem] lg:hidden"
     >
       {/* Beranda */}
       <Link

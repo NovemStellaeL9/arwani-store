@@ -101,7 +101,7 @@ export default function Home() {
         <div className="lg:grid lg:grid-cols-[320px_1fr] lg:gap-6">
 
           {/* ── SIDEBAR (desktop) / TOP SECTION (mobile) ── */}
-          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start lg:bg-[#060e1c] lg:pb-2">
             {/* Phone input */}
             <PhoneOperatorInput
               phoneNumber={phoneNumber}
@@ -122,7 +122,7 @@ export default function Home() {
                   onClick={loadProducts}
                   disabled={isLoading}
                   aria-label="Muat ulang stok produk"
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  className="p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                   title="Refresh stok"
                 >
                   <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />
@@ -160,7 +160,7 @@ export default function Home() {
                   })}
 
                   {lastUpdated && (
-                    <p className="text-[9px] text-slate-500 pt-1 border-t border-white/5">
+                    <p className="text-[10px] text-slate-400 pt-1 border-t border-white/5">
                       Diperbarui pukul {lastUpdated}
                     </p>
                   )}
@@ -189,26 +189,32 @@ export default function Home() {
               />
             </div>
 
+            <h1 className="text-base sm:text-lg font-black text-white leading-tight">
+              Paket Data &amp; Produk Digital
+            </h1>
+
             {/* Search + filter row */}
             <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <label htmlFor="home-search" className="sr-only">
+              <div className="flex-1">
+                <label htmlFor="home-search" className="block text-[11px] font-bold text-slate-300 mb-1.5">
                   Cari paket data
                 </label>
+                <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="home-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari paket (10GB, unlimited...)"
-                  className="w-full bg-[#0d1b30] border border-white/8 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  className="w-full min-h-11 bg-[#0d1b30] border border-white/8 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-slate-400 focus:border-blue-500"
                 />
+                </div>
               </div>
               {(detectedOperator || searchQuery || activeCategory !== "Semua") && (
                 <button
                   onClick={() => { setDetectedOperator(""); setSearchQuery(""); setActiveCategory("Semua"); }}
-                  className="px-3 py-2.5 bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white transition-colors whitespace-nowrap"
+                  className="px-3 py-2.5 min-h-11 self-end bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white transition-colors whitespace-nowrap"
                 >
                   Reset
                 </button>
@@ -217,7 +223,7 @@ export default function Home() {
 
             {/* Result summary */}
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[11px] text-slate-400">
                 {detectedOperator ? `Paket ${detectedOperator}` : "Semua operator"} •{" "}
                 {activeCategory !== "Semua" ? activeCategory : "semua kategori"}
               </span>
