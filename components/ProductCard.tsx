@@ -41,7 +41,7 @@ export default function ProductCard({ product, onSelect, akrabArea }: ProductCar
   const quotaLines = isAkrab
     ? [
         areaQuota?.localQuota
-          ? `Lokal ${areaQuota.localQuota} · Area ${akrabArea}`
+          ? `Lokal ${areaQuota.localQuota}`
           : akrabQuota?.localRange
             ? `Lokal ${akrabQuota.localRange} per area`
             : "Kuota lokal per area",

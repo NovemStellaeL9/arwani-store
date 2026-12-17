@@ -124,7 +124,9 @@ export const OPERATOR_META: Record<
   },
   Axis: {
     name: "Axis",
-    logo: "/xl.png",
+    // Logo AXIS asli (logo_axis_purple.svg dari axis.co.id, via Wikimedia
+    // Commons File:Axis_logo_2015.svg) — sebelumnya keliru memakai logo XL.
+    logo: "/axis.svg",
     color: "#9333EA",
     badgeBg: "bg-purple-500/10",
     badgeText: "text-purple-400",
@@ -188,7 +190,7 @@ export const getOperatorMeta = (op: string) => {
 export const getProviderLogo = (cat: string): string => {
   if (cat.includes("Telkomsel")) return "/telkomsel.png";
   if (cat.includes("Indosat")) return "/indosat.png";
-  if (cat.includes("Axis")) return "/xl.png";
+  if (cat.includes("Axis")) return "/axis.svg";
   if (cat.includes("XL")) return "/xl.png";
   if (cat.includes("Tri")) return "/tri.png";
   if (cat.includes("Smartfren")) return "/smartfren.png";

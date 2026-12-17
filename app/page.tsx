@@ -85,15 +85,39 @@ export default function Home() {
     });
   }, [allProducts, detectedOperator, activeCategory, searchQuery]);
 
-  // Paket Akrab terlaris, jadi selalu tampil paling depan/utama.
-  const akrabProducts = useMemo(
-    () => filteredProducts.filter((p) => isAkrabProduct(p)),
-    [filteredProducts]
-  );
+  // Paket Akrab terlaris, jadi selalu tampil paling depan/utama di slotnya
+  // sendiri. Akrab bisa dipakai nomor XL maupun AXIS, jadi seksi ini tetap
+  // tampil saat filter operator XL atau AXIS aktif (produk Akrab di data
+  // beroperator XL, sebelumnya hilang saat AXIS dipilih), dan tidak ikut
+  // tersaring tab kategori (Akrab berkategori Combo, sebelumnya hilang saat
+  // tab lain aktif). Pencarian tetap berlaku.
+  const akrabProducts = useMemo(() => {
+    if (
+      detectedOperator &&
+      detectedOperator !== "Semua" &&
+      detectedOperator !== "XL" &&
+      detectedOperator !== "Axis"
+    ) {
+      return [];
+    }
+    const q = searchQuery.trim().toLowerCase();
+    return allProducts.filter((p) => {
+      if (p.isAvailable === false || !isAkrabProduct(p)) return false;
+      if (!q) return true;
+      return (
+        "akrab".includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.quota.toLowerCase().includes(q) ||
+        p.validity.toLowerCase().includes(q)
+      );
+    });
+  }, [allProducts, detectedOperator, searchQuery]);
   const otherProducts = useMemo(
     () => filteredProducts.filter((p) => !isAkrabProduct(p)),
     [filteredProducts]
   );
+  const shownCount = akrabProducts.length + otherProducts.length;
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: 0 };
@@ -242,7 +266,7 @@ export default function Home() {
                 {activeCategory !== "Semua" ? activeCategory : "semua kategori"}
               </span>
               <span className="text-[10px] font-bold text-slate-400 font-mono">
-                {filteredProducts.length} paket
+                {shownCount} paket
               </span>
             </div>
 
@@ -277,7 +301,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            ) : filteredProducts.length > 0 ? (
+            ) : shownCount > 0 ? (
               <div className="space-y-4">
                 {akrabProducts.length > 0 && (
                   <section aria-label="Paket Akrab terlaris">
