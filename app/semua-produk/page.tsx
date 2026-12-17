@@ -22,6 +22,7 @@ import {
   Users,
   ShieldAlert,
   Layers,
+  Flame,
   Infinity as InfinityIcon,
 } from "lucide-react";
 
@@ -110,9 +111,35 @@ function CatalogContent() {
     fetchProducts();
   }, [fetchProducts]);
 
+  // Paket Akrab punya slot/seksi sendiri: bisa dipakai nomor XL maupun
+  // AXIS, jadi tetap tampil saat filter operator XL atau AXIS aktif (data
+  // Akrab beroperator XL, sebelumnya hilang saat AXIS dipilih) dan tidak
+  // ikut tersaring kategori. Pencarian tetap berlaku.
+  const akrabProducts = useMemo(() => {
+    if (
+      activeOperator !== "Semua" &&
+      activeOperator !== "XL" &&
+      activeOperator !== "Axis"
+    ) {
+      return [];
+    }
+    const q = searchQuery.trim().toLowerCase();
+    return allProducts.filter((p) => {
+      if (p.isAvailable === false || !isAkrabProduct(p)) return false;
+      if (!q) return true;
+      return (
+        "akrab".includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.quota.toLowerCase().includes(q)
+      );
+    });
+  }, [allProducts, activeOperator, searchQuery]);
+
   const filteredProducts = useMemo(() => {
     let list = allProducts.filter((p) => {
       if (p.isAvailable === false) return false;
+      if (isAkrabProduct(p)) return false;
       if (activeOperator !== "Semua") {
         if (p.operator !== activeOperator) return false;
       }
@@ -139,12 +166,8 @@ function CatalogContent() {
       list = [...list].sort((a, b) => b.price - a.price);
     } else if (sortBy === "AZ") {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    } else {
-      // Urutan default: Paket Akrab terlaris tampil paling depan.
-      list = [...list].sort(
-        (a, b) => Number(isAkrabProduct(b)) - Number(isAkrabProduct(a))
-      );
     }
+    // Urutan default apa adanya; Paket Akrab tampil di seksinya sendiri.
 
     return list;
   }, [allProducts, activeOperator, activeCategory, searchQuery, sortBy]);
@@ -259,7 +282,7 @@ function CatalogContent() {
 
       {/* Info Count */}
       <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-        <span>Menampilkan {filteredProducts.length} produk</span>
+        <span>Menampilkan {akrabProducts.length + filteredProducts.length} produk</span>
         {(activeOperator !== "Semua" || activeCategory !== "Semua" || searchQuery) && (
           <button
             onClick={() => {
@@ -307,10 +330,32 @@ function CatalogContent() {
             </div>
           ))}
         </div>
-      ) : filteredProducts.length > 0 ? (
+      ) : akrabProducts.length + filteredProducts.length > 0 ? (
         <>
-          {filteredProducts.some((p) => isAkrabProduct(p)) && (
-            <AkrabAreaPicker value={akrabArea} onChange={setAkrabArea} />
+          {akrabProducts.length > 0 && (
+            <section aria-label="Paket Akrab terlaris" className="space-y-3">
+              <h2 className="flex items-center gap-1.5 text-sm font-black text-amber-300">
+                <Flame className="w-4 h-4" aria-hidden="true" />
+                Terlaris · Paket Akrab
+              </h2>
+              <AkrabAreaPicker value={akrabArea} onChange={setAkrabArea} />
+              <div className="grid grid-cols-2 gap-3">
+                {akrabProducts.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    akrabArea={akrabArea}
+                    onSelect={(item) => {
+                      setSelectedProduct(item);
+                      setIsModalOpen(true);
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+          {filteredProducts.length > 0 && akrabProducts.length > 0 && (
+            <h2 className="text-sm font-black text-white">Paket Lainnya</h2>
           )}
           <div className="grid grid-cols-2 gap-3">
             {filteredProducts.map((p) => (
