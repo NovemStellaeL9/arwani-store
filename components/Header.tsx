@@ -19,7 +19,7 @@ export default function Header({ totalStock, isLive }: HeaderProps) {
         </div>
         <div>
           <span className="text-sm font-black text-white leading-none block">Arwani Store</span>
-          <span className="text-[9px] text-slate-500 leading-none">Kuota • 24 Jam</span>
+          <span className="text-[10px] text-slate-400 leading-none">Kuota • 24 Jam</span>
         </div>
       </div>
 
@@ -34,7 +34,7 @@ export default function Header({ totalStock, isLive }: HeaderProps) {
       {/* Track link */}
       <Link
         href="/transaksi"
-        className="p-2 bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl transition-colors"
+        className="p-2.5 min-h-11 min-w-11 flex items-center justify-center bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl transition-colors"
         title="Lacak Transaksi"
       >
         <Search className="w-4 h-4 text-slate-300" />

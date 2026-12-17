@@ -33,7 +33,7 @@ export default function CategoryTabs({
           <button
             key={cat.id}
             onClick={() => onSelectCategory(cat.id)}
-            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`flex-shrink-0 flex items-center gap-1.5 px-3 min-h-11 rounded-xl text-xs font-bold transition-all ${
               isActive
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
                 : "bg-[#0d1b30] border border-white/8 text-slate-400 hover:text-white hover:border-white/20"
@@ -41,8 +41,8 @@ export default function CategoryTabs({
           >
             <span>{cat.label}</span>
             {count !== undefined && (
-              <span className={`text-[9px] px-1 py-0.5 rounded-md font-black ${
-                isActive ? "bg-white/20 text-white" : "bg-white/8 text-slate-500"
+              <span className={`text-[10px] px-1 py-0.5 rounded-md font-black ${
+                isActive ? "bg-white/20 text-white" : "bg-white/8 text-slate-300"
               }`}>
                 {count}
               </span>
