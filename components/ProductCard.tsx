@@ -4,8 +4,12 @@ import React from "react";
 import Image from "next/image";
 import { Product } from "@/types/product";
 import { formatRupiah, getOperatorMeta } from "@/utils/helpers";
-import { isAkrabProduct } from "@/lib/quotaDetail";
-import { Clock, Zap, Package } from "lucide-react";
+import {
+  isAkrabProduct,
+  getAkrabVariantName,
+  getAkrabQuotaSummary,
+} from "@/lib/quotaDetail";
+import { Clock, Zap, Package, Flame } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -16,9 +20,27 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
   const meta = getOperatorMeta(product.operator);
   const outOfStock = product.stock <= 0;
 
-  // Kuota Akrab besarnya berbeda per area nomor tujuan, jadi kartu tidak
-  // menampilkan satu angka tetap. Data produk aslinya tidak diubah.
-  const quotaLabel = isAkrabProduct(product) ? "Per Area" : product.quota;
+  // Paket Akrab adalah yang terlaris: judul kartu menonjolkan seri/jenisnya
+  // dulu (Akrab V5, Akrab Jumbo, dst), rincian kuota di bawahnya. Kuota
+  // lokalnya berbeda per area nomor tujuan, jadi yang ditampilkan rentang
+  // per area dari data terverifikasi, bukan satu angka tetap.
+  const isAkrab = isAkrabProduct(product);
+  const akrabVariant = isAkrab ? getAkrabVariantName(product) : undefined;
+  const akrabQuota = isAkrab ? getAkrabQuotaSummary(product) : undefined;
+  const quotaLabel = isAkrab ? "Per Area" : product.quota;
+  const cardTitle = isAkrab
+    ? `Akrab${akrabVariant ? ` ${akrabVariant}` : ""}`
+    : quotaLabel;
+  const quotaLines = isAkrab
+    ? [
+        akrabQuota?.localRange
+          ? `Lokal ${akrabQuota.localRange} per area`
+          : "Kuota lokal per area",
+        ...(akrabQuota?.sharedQuota
+          ? [`Kuota bersama ${akrabQuota.sharedQuota}`]
+          : []),
+      ]
+    : [product.name];
 
   // Stok 999 dipakai untuk produk tanpa batas stok fisik (PLN dan masa aktif)
   const stockDisplay =
@@ -36,8 +58,8 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
       type="button"
       onClick={() => onSelect(product)}
       disabled={outOfStock}
-      aria-label={`Beli ${product.name}, ${quotaLabel}, ${formatRupiah(product.price)}${outOfStock ? ", stok habis" : ""}`}
-      className="group relative w-full text-left bg-[#0d1b30] hover:bg-[#102040] hover:-translate-y-0.5 border border-white/8 hover:border-blue-500/40 rounded-2xl p-3.5 shadow-sm transition-all duration-150 cursor-pointer flex flex-col gap-2.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060e1c] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#0d1b30] disabled:hover:border-white/8"
+      aria-label={`Beli ${isAkrab ? cardTitle : product.name}, ${quotaLines.join(", ")}, ${formatRupiah(product.price)}${outOfStock ? ", stok habis" : ""}`}
+      className={`group relative w-full text-left bg-[#0d1b30] hover:bg-[#102040] hover:-translate-y-0.5 border ${isAkrab ? "border-amber-400/35 hover:border-amber-400/60" : "border-white/8 hover:border-blue-500/40"} rounded-2xl p-3.5 shadow-sm transition-all duration-150 cursor-pointer flex flex-col gap-2.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060e1c] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#0d1b30] disabled:hover:border-white/8`}
     >
       <span className="flex items-center justify-between">
         <span className="flex items-center gap-1.5">
@@ -53,25 +75,46 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
           <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${meta.badgeBg} ${meta.badgeText} ${meta.borderColor}`}>
             {product.operator}
           </span>
+          {isAkrab && (
+            <span className="flex items-center gap-0.5 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-400/15 text-amber-300 border-amber-400/40">
+              <Flame className="w-2.5 h-2.5" aria-hidden="true" />
+              Terlaris
+            </span>
+          )}
         </span>
-        <span className="flex items-center gap-1 text-[10px] text-slate-300">
-          <Clock className="w-2.5 h-2.5" aria-hidden="true" />
-          <span>{product.validity}</span>
-        </span>
+        {!isAkrab && (
+          <span className="flex items-center gap-1 text-[10px] text-slate-300 whitespace-nowrap">
+            <Clock className="w-2.5 h-2.5" aria-hidden="true" />
+            <span>{product.validity}</span>
+          </span>
+        )}
       </span>
 
       <span>
         <span className="block text-base font-black text-white leading-none">
-          {quotaLabel}
+          {cardTitle}
         </span>
-        <span className="block text-[11px] text-slate-300 mt-0.5 line-clamp-1 leading-snug">
-          {product.name}
-        </span>
+        {quotaLines.map((line) => (
+          <span
+            key={line}
+            className="block text-[11px] text-slate-300 mt-0.5 line-clamp-1 leading-snug"
+          >
+            {line}
+          </span>
+        ))}
       </span>
 
-      <span className="flex items-center gap-1">
-        <Package className="w-2.5 h-2.5 text-slate-500" aria-hidden="true" />
-        <span className={`text-[10px] font-bold ${stockColor}`}>{stockDisplay}</span>
+      <span className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1">
+          <Package className="w-2.5 h-2.5 text-slate-500" aria-hidden="true" />
+          <span className={`text-[10px] font-bold ${stockColor}`}>{stockDisplay}</span>
+        </span>
+        {isAkrab && (
+          <span className="flex items-center gap-1 text-[10px] text-slate-300 whitespace-nowrap">
+            <Clock className="w-2.5 h-2.5" aria-hidden="true" />
+            <span>{product.validity}</span>
+          </span>
+        )}
       </span>
 
       <span className="flex items-center justify-between pt-2 border-t border-white/5 mt-auto">

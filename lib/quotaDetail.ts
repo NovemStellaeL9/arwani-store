@@ -154,3 +154,66 @@ export function getQuotaDetail(product: Product): QuotaDetail | undefined {
 
   return { warning: AKRAB_WARNING };
 }
+
+// Nama seri/jenis Akrab untuk judul kartu, mis. "V5", "Basic", "Jumbo".
+// Diambil dari nama produk preset atau kode provider produk live (RKAxx),
+// termasuk JUMBO (RKA64) yang rincian kuotanya belum terverifikasi.
+const AKRAB_CODE_TO_VARIANT: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(AKRAB_DETAILS).map(([variant, entry]) => [
+      entry.providerCode,
+      variant,
+    ])
+  ),
+  RKA64: "JUMBO",
+};
+
+function formatVariantName(variant: string): string {
+  return /^V\d+$/.test(variant)
+    ? variant
+    : variant.charAt(0) + variant.slice(1).toLowerCase();
+}
+
+export function getAkrabVariantName(
+  product: Pick<Product, "category" | "name" | "code">
+): string | undefined {
+  if (!isAkrabProduct(product)) return undefined;
+  const name = (product.name || "").trim().toUpperCase();
+  if (AKRAB_VARIANT_NAMES.has(name)) return formatVariantName(name);
+  const code = (product.code || "").trim().toUpperCase();
+  const variant = AKRAB_CODE_TO_VARIANT[code];
+  return variant ? formatVariantName(variant) : undefined;
+}
+
+export interface AkrabQuotaSummary {
+  // Rentang kuota lokal dari area terkecil sampai terbesar, mis. "31–50 GB".
+  localRange?: string;
+  // Kuota bersama bila ada, mis. "17 GB". Varian 0 GB tidak ditampilkan.
+  sharedQuota?: string;
+}
+
+// Ringkasan kuota untuk bawah judul kartu, dihitung dari rincian per area
+// terverifikasi di atas. Varian tanpa rincian (JUMBO) tidak diberi angka.
+export function getAkrabQuotaSummary(product: Product): AkrabQuotaSummary {
+  const detail = getQuotaDetail(product);
+  const summary: AkrabQuotaSummary = {};
+  const rows = detail?.areaBreakdown;
+  if (rows && rows.length > 0) {
+    const lows = rows.map((r) => parseFloat(r.quota));
+    const highs = rows.map((r) => {
+      const parts = r.quota.split("-").map((s) => parseFloat(s));
+      return parts[parts.length - 1];
+    });
+    const min = Math.min(...lows.filter((n) => !Number.isNaN(n)));
+    const max = Math.max(...highs.filter((n) => !Number.isNaN(n)));
+    if (Number.isFinite(min) && Number.isFinite(max)) {
+      summary.localRange = `${min}–${max} GB`;
+    }
+  }
+  const shared = detail?.benefits?.find((b) => b.startsWith("Kuota bersama "));
+  if (shared) {
+    const value = shared.replace("Kuota bersama ", "").trim();
+    if (value && value !== "0 GB") summary.sharedQuota = value;
+  }
+  return summary;
+}
