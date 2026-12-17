@@ -6,6 +6,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Product, PackageCategory, OperatorName } from "@/types/product";
 import ProductCard from "@/components/ProductCard";
+import AkrabAreaPicker from "@/components/AkrabAreaPicker";
+import { useAkrabArea } from "@/lib/useAkrabArea";
 import CheckoutModal from "@/components/CheckoutModal";
 import { getOperatorMeta } from "@/utils/helpers";
 import { isAkrabProduct } from "@/lib/quotaDetail";
@@ -66,6 +68,7 @@ function CatalogContent() {
   // Modal checkout
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { akrabArea, setAkrabArea } = useAkrabArea();
 
   useEffect(() => {
     const catParam = searchParams.get("category");
@@ -305,18 +308,24 @@ function CatalogContent() {
           ))}
         </div>
       ) : filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3">
-          {filteredProducts.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onSelect={(item) => {
-                setSelectedProduct(item);
-                setIsModalOpen(true);
-              }}
-            />
-          ))}
-        </div>
+        <>
+          {filteredProducts.some((p) => isAkrabProduct(p)) && (
+            <AkrabAreaPicker value={akrabArea} onChange={setAkrabArea} />
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            {filteredProducts.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                akrabArea={akrabArea}
+                onSelect={(item) => {
+                  setSelectedProduct(item);
+                  setIsModalOpen(true);
+                }}
+              />
+            ))}
+          </div>
+        </>
       ) : (
         <div className="bg-[#0e1a34] border border-white/10 rounded-3xl p-8 text-center space-y-3 my-4">
           <p className="text-sm font-bold text-white">Tidak ada paket yang cocok.</p>

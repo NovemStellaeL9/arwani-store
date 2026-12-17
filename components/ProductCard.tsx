@@ -8,15 +8,20 @@ import {
   isAkrabProduct,
   getAkrabVariantName,
   getAkrabQuotaSummary,
+  getAkrabQuotaForArea,
+  AkrabArea,
 } from "@/lib/quotaDetail";
 import { Clock, Zap, Package, Flame } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
+  // Area nomor tujuan pilihan pengunjung; bila terisi, kartu Akrab
+  // menampilkan kuota lokal persis untuk area itu, bukan rentang per area.
+  akrabArea?: AkrabArea | null;
 }
 
-export default function ProductCard({ product, onSelect }: ProductCardProps) {
+export default function ProductCard({ product, onSelect, akrabArea }: ProductCardProps) {
   const meta = getOperatorMeta(product.operator);
   const outOfStock = product.stock <= 0;
 
@@ -27,17 +32,21 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
   const isAkrab = isAkrabProduct(product);
   const akrabVariant = isAkrab ? getAkrabVariantName(product) : undefined;
   const akrabQuota = isAkrab ? getAkrabQuotaSummary(product) : undefined;
+  const areaQuota =
+    isAkrab && akrabArea ? getAkrabQuotaForArea(product, akrabArea) : undefined;
   const quotaLabel = isAkrab ? "Per Area" : product.quota;
   const cardTitle = isAkrab
     ? `Akrab${akrabVariant ? ` ${akrabVariant}` : ""}`
     : quotaLabel;
   const quotaLines = isAkrab
     ? [
-        akrabQuota?.localRange
-          ? `Lokal ${akrabQuota.localRange} per area`
-          : "Kuota lokal per area",
-        ...(akrabQuota?.sharedQuota
-          ? [`Kuota bersama ${akrabQuota.sharedQuota}`]
+        areaQuota?.localQuota
+          ? `Lokal ${areaQuota.localQuota} · Area ${akrabArea}`
+          : akrabQuota?.localRange
+            ? `Lokal ${akrabQuota.localRange} per area`
+            : "Kuota lokal per area",
+        ...((areaQuota?.sharedQuota ?? akrabQuota?.sharedQuota)
+          ? [`Kuota bersama ${areaQuota?.sharedQuota ?? akrabQuota?.sharedQuota}`]
           : []),
       ]
     : [product.name];
