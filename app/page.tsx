@@ -8,7 +8,8 @@ import ProductCard from "@/components/ProductCard";
 import CheckoutModal from "@/components/CheckoutModal";
 import { Product, PackageCategory, OperatorName } from "@/types/product";
 import { detectOperator } from "@/utils/helpers";
-import { Search, AlertCircle, Package, RefreshCw } from "lucide-react";
+import { isAkrabProduct } from "@/lib/quotaDetail";
+import { Search, AlertCircle, Package, RefreshCw, Flame } from "lucide-react";
 
 export default function Home() {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -80,6 +81,16 @@ export default function Home() {
       return true;
     });
   }, [allProducts, detectedOperator, activeCategory, searchQuery]);
+
+  // Paket Akrab terlaris, jadi selalu tampil paling depan/utama.
+  const akrabProducts = useMemo(
+    () => filteredProducts.filter((p) => isAkrabProduct(p)),
+    [filteredProducts]
+  );
+  const otherProducts = useMemo(
+    () => filteredProducts.filter((p) => !isAkrabProduct(p)),
+    [filteredProducts]
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: 0 };
@@ -264,10 +275,34 @@ export default function Home() {
                 ))}
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
-                {filteredProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
-                ))}
+              <div className="space-y-4">
+                {akrabProducts.length > 0 && (
+                  <section aria-label="Paket Akrab terlaris">
+                    <h2 className="flex items-center gap-1.5 text-sm font-black text-amber-300 mb-2">
+                      <Flame className="w-4 h-4" aria-hidden="true" />
+                      Terlaris · Paket Akrab
+                    </h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                      {akrabProducts.map((p) => (
+                        <ProductCard key={p.id} product={p} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+                {otherProducts.length > 0 && (
+                  <section aria-label="Paket lainnya">
+                    {akrabProducts.length > 0 && (
+                      <h2 className="text-sm font-black text-white mb-2">
+                        Paket Lainnya
+                      </h2>
+                    )}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                      {otherProducts.map((p) => (
+                        <ProductCard key={p.id} product={p} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             ) : (
               <div className="bg-[#0d1b30] border border-white/8 rounded-2xl p-10 text-center space-y-3 mt-4">

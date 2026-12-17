@@ -8,6 +8,7 @@ import { Product, PackageCategory, OperatorName } from "@/types/product";
 import ProductCard from "@/components/ProductCard";
 import CheckoutModal from "@/components/CheckoutModal";
 import { getOperatorMeta } from "@/utils/helpers";
+import { isAkrabProduct } from "@/lib/quotaDetail";
 import {
   ArrowLeft,
   Search,
@@ -135,6 +136,11 @@ function CatalogContent() {
       list = [...list].sort((a, b) => b.price - a.price);
     } else if (sortBy === "AZ") {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+      // Urutan default: Paket Akrab terlaris tampil paling depan.
+      list = [...list].sort(
+        (a, b) => Number(isAkrabProduct(b)) - Number(isAkrabProduct(a))
+      );
     }
 
     return list;
