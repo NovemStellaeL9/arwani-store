@@ -185,6 +185,35 @@ export function getAkrabVariantName(
   return variant ? formatVariantName(variant) : undefined;
 }
 
+export type AkrabArea = 1 | 2 | 3 | 4;
+
+export const AKRAB_AREAS: AkrabArea[] = [1, 2, 3, 4];
+
+export interface AkrabAreaQuota {
+  // Kuota lokal persis untuk area terpilih, mis. "48 - 50 GB".
+  localQuota?: string;
+  // Kuota bersama bila ada, mis. "17 GB". Varian 0 GB tidak ditampilkan.
+  sharedQuota?: string;
+}
+
+// Kuota Akrab untuk satu area nomor tujuan, dari rincian terverifikasi di
+// atas. Varian tanpa rincian (JUMBO) tidak diberi angka.
+export function getAkrabQuotaForArea(
+  product: Product,
+  area: AkrabArea
+): AkrabAreaQuota {
+  const detail = getQuotaDetail(product);
+  const result: AkrabAreaQuota = {};
+  const row = detail?.areaBreakdown?.find((r) => r.area === `Area ${area}`);
+  if (row) result.localQuota = row.quota;
+  const shared = detail?.benefits?.find((b) => b.startsWith("Kuota bersama "));
+  if (shared) {
+    const value = shared.replace("Kuota bersama ", "").trim();
+    if (value && value !== "0 GB") result.sharedQuota = value;
+  }
+  return result;
+}
+
 export interface AkrabQuotaSummary {
   // Rentang kuota lokal dari area terkecil sampai terbesar, mis. "31–50 GB".
   localRange?: string;

@@ -5,6 +5,8 @@ import Header from "@/components/Header";
 import PhoneOperatorInput from "@/components/PhoneOperatorInput";
 import CategoryTabs from "@/components/CategoryTabs";
 import ProductCard from "@/components/ProductCard";
+import AkrabAreaPicker from "@/components/AkrabAreaPicker";
+import { useAkrabArea } from "@/lib/useAkrabArea";
 import CheckoutModal from "@/components/CheckoutModal";
 import { Product, PackageCategory, OperatorName } from "@/types/product";
 import { detectOperator } from "@/utils/helpers";
@@ -23,6 +25,7 @@ export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>("");
+  const { akrabArea, setAkrabArea } = useAkrabArea();
 
   const loadProducts = async () => {
     setIsLoading(true);
@@ -282,9 +285,10 @@ export default function Home() {
                       <Flame className="w-4 h-4" aria-hidden="true" />
                       Terlaris · Paket Akrab
                     </h2>
+                    <AkrabAreaPicker value={akrabArea} onChange={setAkrabArea} />
                     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                       {akrabProducts.map((p) => (
-                        <ProductCard key={p.id} product={p} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
+                        <ProductCard key={p.id} product={p} akrabArea={akrabArea} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
                       ))}
                     </div>
                   </section>
