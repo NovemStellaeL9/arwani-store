@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo Arwani Store">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a7d"/>
+      <stop offset="0.55" stop-color="#0a1628"/>
+      <stop offset="1" stop-color="#060e1c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#d97706"/>
+      <stop offset="0.55" stop-color="#f5b942"/>
+      <stop offset="1" stop-color="#ffe1a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="98" fill="none" stroke="#f5b942" stroke-opacity="0.35" stroke-width="6"/>
+  <!-- Monogram A: dua kaki tegak bertemu puncak, palang berupa sinyal kuota -->
+  <path d="M256 92 L404 420 L322 420 L256 258 L190 420 L108 420 Z" fill="url(#gold)"/>
+  <path d="M176 344 Q256 292 336 344" fill="none" stroke="#38bdf8" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="256" cy="372" r="24" fill="#38bdf8"/>
+</svg>
