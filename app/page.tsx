@@ -11,7 +11,7 @@ import CheckoutModal from "@/components/CheckoutModal";
 import { Product, PackageCategory, OperatorName } from "@/types/product";
 import { detectOperator } from "@/utils/helpers";
 import { isAkrabProduct } from "@/lib/quotaDetail";
-import { Search, AlertCircle, Package, RefreshCw, Flame } from "lucide-react";
+import { Search, AlertCircle, Package, RefreshCw, Flame, ShieldAlert } from "lucide-react";
 
 export default function Home() {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -57,6 +57,16 @@ export default function Home() {
     loadProducts();
   }, []);
 
+  useEffect(() => {
+    if (
+      activeCategory === "Akrab" &&
+      detectedOperator !== "XL" &&
+      detectedOperator !== "Axis"
+    ) {
+      setActiveCategory("Semua");
+    }
+  }, [activeCategory, detectedOperator]);
+
   const handlePhoneChange = (val: string) => {
     setPhoneNumber(val);
     const op = detectOperator(val) as OperatorName;
@@ -85,19 +95,12 @@ export default function Home() {
     });
   }, [allProducts, detectedOperator, activeCategory, searchQuery]);
 
-  // Paket Akrab terlaris, jadi selalu tampil paling depan/utama di slotnya
-  // sendiri. Akrab bisa dipakai nomor XL maupun AXIS, jadi seksi ini tetap
-  // tampil saat filter operator XL atau AXIS aktif (produk Akrab di data
-  // beroperator XL, sebelumnya hilang saat AXIS dipilih), dan tidak ikut
-  // tersaring tab kategori (Akrab berkategori Combo, sebelumnya hilang saat
-  // tab lain aktif). Pencarian tetap berlaku.
+  // Deck Paket Akrab hanya tampil pada provider XL dan AXIS; provider
+  // lain (termasuk belum memilih operator) tidak menampilkannya sama
+  // sekali. Di XL/AXIS, seksi ini tidak ikut tersaring tab kategori
+  // (Akrab berkategori Combo), pencarian tetap berlaku.
   const akrabProducts = useMemo(() => {
-    if (
-      detectedOperator &&
-      detectedOperator !== "Semua" &&
-      detectedOperator !== "XL" &&
-      detectedOperator !== "Axis"
-    ) {
+    if (detectedOperator !== "XL" && detectedOperator !== "Axis") {
       return [];
     }
     const q = searchQuery.trim().toLowerCase();
@@ -113,22 +116,49 @@ export default function Home() {
       );
     });
   }, [allProducts, detectedOperator, searchQuery]);
-  const otherProducts = useMemo(
-    () => filteredProducts.filter((p) => !isAkrabProduct(p)),
+  // Section khusus perpanjangan masa aktif: hanya produk berkategori
+  // "Masa Aktif" dari katalog yang ada, dipisah dari Paket Lainnya.
+  // Filter operator/kategori/pencarian yang aktif tetap berlaku.
+  const masaAktifProducts = useMemo(
+    () =>
+      filteredProducts.filter(
+        (p) => !isAkrabProduct(p) && p.packageCategory === "Masa Aktif"
+      ),
     [filteredProducts]
   );
-  const shownCount = akrabProducts.length + otherProducts.length;
+  const otherProducts = useMemo(
+    () =>
+      filteredProducts.filter(
+        (p) => !isAkrabProduct(p) && p.packageCategory !== "Masa Aktif"
+      ),
+    [filteredProducts]
+  );
+  const shownCount =
+    akrabProducts.length + masaAktifProducts.length + otherProducts.length;
+  // Rincian kuota Akrab hanya dimunculkan saat memang dicari (pencarian
+  // aktif) atau kabupaten/area sudah dipilih; selain itu kartu ringkas
+  // dan rincian tampil bila kartunya diklik.
+  const showAkrabDetail = searchQuery.trim() !== "" || akrabArea !== null;
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: 0 };
     allProducts.forEach((p) => {
+      // Deck Akrab hanya di XL/AXIS, jadi di luar itu tidak ikut dihitung.
+      if (
+        isAkrabProduct(p) &&
+        detectedOperator !== "XL" &&
+        detectedOperator !== "Axis"
+      ) {
+        return;
+      }
       if (!detectedOperator || detectedOperator === "Semua" || p.operator === detectedOperator) {
         counts.Semua = (counts.Semua || 0) + 1;
         counts[p.packageCategory] = (counts[p.packageCategory] || 0) + 1;
       }
     });
+    counts.Akrab = akrabProducts.length;
     return counts;
-  }, [allProducts, detectedOperator]);
+  }, [allProducts, detectedOperator, akrabProducts]);
 
   return (
     <div className="min-h-screen bg-[#060e1c] text-white">
@@ -212,6 +242,7 @@ export default function Home() {
                 activeCategory={activeCategory}
                 onSelectCategory={setActiveCategory}
                 productCounts={categoryCounts}
+                showAkrabCategory={detectedOperator === "XL" || detectedOperator === "Axis"}
               />
             </div>
           </div>
@@ -224,6 +255,7 @@ export default function Home() {
                 activeCategory={activeCategory}
                 onSelectCategory={setActiveCategory}
                 productCounts={categoryCounts}
+                showAkrabCategory={detectedOperator === "XL" || detectedOperator === "Axis"}
               />
             </div>
 
@@ -312,14 +344,30 @@ export default function Home() {
                     <AkrabAreaPicker value={akrabArea} onChange={setAkrabArea} />
                     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                       {akrabProducts.map((p) => (
-                        <ProductCard key={p.id} product={p} akrabArea={akrabArea} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
+                        <ProductCard key={p.id} product={p} akrabArea={akrabArea} showQuotaDetail={showAkrabDetail} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+                {masaAktifProducts.length > 0 && (
+                  <section aria-label="Perpanjangan masa aktif">
+                    <h2 className="flex items-center gap-1.5 text-sm font-black text-sky-300 mb-1">
+                      <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                      Perpanjangan Masa Aktif
+                    </h2>
+                    <p className="text-[11px] text-slate-400 mb-2">
+                      Khusus menambah masa berlaku kartu agar tidak terblokir, tanpa kuota data.
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                      {masaAktifProducts.map((p) => (
+                        <ProductCard key={p.id} product={p} onSelect={(prod) => { setSelectedProduct(prod); setIsModalOpen(true); }} />
                       ))}
                     </div>
                   </section>
                 )}
                 {otherProducts.length > 0 && (
                   <section aria-label="Paket lainnya">
-                    {akrabProducts.length > 0 && (
+                    {(akrabProducts.length > 0 || masaAktifProducts.length > 0) && (
                       <h2 className="text-sm font-black text-white mb-2">
                         Paket Lainnya
                       </h2>

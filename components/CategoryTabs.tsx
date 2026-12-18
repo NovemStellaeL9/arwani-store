@@ -7,11 +7,14 @@ interface CategoryTabsProps {
   activeCategory: PackageCategory;
   onSelectCategory: (cat: PackageCategory) => void;
   productCounts?: Record<string, number>;
+  // Menu Paket Akrab hanya pada menu XL, di antara Paket Bulanan dan Semua.
+  showAkrabCategory?: boolean;
 }
 
 const CATEGORIES: { id: PackageCategory; label: string }[] = [
+  { id: "Bulanan", label: "Paket Bulanan" },
+  { id: "Akrab", label: "Paket Akrab" },
   { id: "Semua", label: "Semua" },
-  { id: "Bulanan", label: "Bulanan" },
   { id: "Harian", label: "Harian" },
   { id: "Mingguan", label: "Mingguan" },
   { id: "Combo", label: "Combo" },
@@ -23,10 +26,14 @@ export default function CategoryTabs({
   activeCategory,
   onSelectCategory,
   productCounts,
+  showAkrabCategory,
 }: CategoryTabsProps) {
+  const categories = CATEGORIES.filter(
+    (cat) => cat.id !== "Akrab" || showAkrabCategory
+  );
   return (
     <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-      {CATEGORIES.map((cat) => {
+      {categories.map((cat) => {
         const isActive = activeCategory === cat.id;
         const count = productCounts?.[cat.id];
         return (
