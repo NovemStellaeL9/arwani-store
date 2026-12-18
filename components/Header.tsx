@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface HeaderProps {
   totalStock?: number;
@@ -14,9 +14,8 @@ export default function Header({ totalStock, isLive }: HeaderProps) {
     <header className="bg-[#0a1628] border-b border-white/8 px-4 py-3 flex items-center justify-between sticky top-0 z-30 backdrop-blur-xl">
       {/* Brand */}
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
-          <ShieldCheck className="w-4 h-4 text-white" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="Logo Arwani Store" width={32} height={32} className="w-8 h-8 rounded-lg flex-shrink-0" />
         <div>
           <span className="text-sm font-black text-white leading-none block">Arwani Store</span>
           <span className="text-[10px] text-slate-400 leading-none">Kuota • 24 Jam</span>

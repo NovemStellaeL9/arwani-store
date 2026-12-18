@@ -25,15 +25,19 @@ export const metadata: Metadata = {
     title: "Arwani Store",
   },
   icons: {
-    icon: "/favicon.ico",
-    apple: "/telkomsel.png",
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     title: "Arwani Store – Paket Data Murah",
     description: "Paket internet murah, cepat, terpercaya. Konfirmasi via WhatsApp.",
     siteName: "Arwani Store",
-    images: [{ url: "/telkomsel.png", width: 512, height: 512, alt: "Arwani Store" }],
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Logo Arwani Store" }],
   },
   twitter: {
     card: "summary_large_image",
