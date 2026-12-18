@@ -44,8 +44,9 @@ const CATEGORIES: {
   label: string;
   icon: React.ElementType;
 }[] = [
+  { id: "Bulanan", label: "Paket Bulanan", icon: CalendarRange },
+  { id: "Akrab", label: "Paket Akrab", icon: Flame },
   { id: "Semua", label: "Semua", icon: Layers },
-  { id: "Bulanan", label: "Bulanan", icon: CalendarRange },
   { id: "Harian", label: "Harian", icon: Clock },
   { id: "Mingguan", label: "Mingguan", icon: CalendarDays },
   { id: "Combo", label: "Combo / Akrab", icon: Users },
@@ -111,16 +112,11 @@ function CatalogContent() {
     fetchProducts();
   }, [fetchProducts]);
 
-  // Paket Akrab punya slot/seksi sendiri: bisa dipakai nomor XL maupun
-  // AXIS, jadi tetap tampil saat filter operator XL atau AXIS aktif (data
-  // Akrab beroperator XL, sebelumnya hilang saat AXIS dipilih) dan tidak
-  // ikut tersaring kategori. Pencarian tetap berlaku.
+  // Deck Paket Akrab hanya tampil pada provider XL dan AXIS; provider
+  // lain (termasuk Semua) tidak menampilkannya sama sekali. Di XL/AXIS
+  // seksi ini tidak ikut tersaring kategori, pencarian tetap berlaku.
   const akrabProducts = useMemo(() => {
-    if (
-      activeOperator !== "Semua" &&
-      activeOperator !== "XL" &&
-      activeOperator !== "Axis"
-    ) {
+    if (activeOperator !== "XL" && activeOperator !== "Axis") {
       return [];
     }
     const q = searchQuery.trim().toLowerCase();
@@ -171,6 +167,17 @@ function CatalogContent() {
 
     return list;
   }, [allProducts, activeOperator, activeCategory, searchQuery, sortBy]);
+
+  // Section khusus perpanjangan masa aktif dari katalog yang ada.
+  const masaAktifProducts = filteredProducts.filter(
+    (p) => p.packageCategory === "Masa Aktif"
+  );
+  const otherProducts = filteredProducts.filter(
+    (p) => p.packageCategory !== "Masa Aktif"
+  );
+  // Rincian kuota Akrab hanya saat dicari (pencarian aktif) atau
+  // kabupaten/area dipilih; selain itu expand lewat klik kartu.
+  const showAkrabDetail = searchQuery.trim() !== "" || akrabArea !== null;
 
   return (
     <div className="min-h-screen bg-[#081225] px-4 py-5 pb-28 text-white space-y-4">
@@ -233,7 +240,7 @@ function CatalogContent() {
           Kategori Paket
         </span>
         <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.filter((cat) => cat.id !== "Akrab" || activeOperator === "XL" || activeOperator === "Axis").map((cat) => {
             const isSelected = activeCategory === cat.id;
             const Icon = cat.icon;
             return (
@@ -345,6 +352,7 @@ function CatalogContent() {
                     key={p.id}
                     product={p}
                     akrabArea={akrabArea}
+                    showQuotaDetail={showAkrabDetail}
                     onSelect={(item) => {
                       setSelectedProduct(item);
                       setIsModalOpen(true);
@@ -354,11 +362,37 @@ function CatalogContent() {
               </div>
             </section>
           )}
-          {filteredProducts.length > 0 && akrabProducts.length > 0 && (
-            <h2 className="text-sm font-black text-white">Paket Lainnya</h2>
+          {masaAktifProducts.length > 0 && (
+            <section aria-label="Perpanjangan masa aktif" className="space-y-3">
+              <div>
+                <h2 className="flex items-center gap-1.5 text-sm font-black text-sky-300">
+                  <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                  Perpanjangan Masa Aktif
+                </h2>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Khusus menambah masa berlaku kartu agar tidak terblokir, tanpa kuota data.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {masaAktifProducts.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    onSelect={(item) => {
+                      setSelectedProduct(item);
+                      setIsModalOpen(true);
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
           )}
+          {otherProducts.length > 0 &&
+            (akrabProducts.length > 0 || masaAktifProducts.length > 0) && (
+              <h2 className="text-sm font-black text-white">Paket Lainnya</h2>
+            )}
           <div className="grid grid-cols-2 gap-3">
-            {filteredProducts.map((p) => (
+            {otherProducts.map((p) => (
               <ProductCard
                 key={p.id}
                 product={p}

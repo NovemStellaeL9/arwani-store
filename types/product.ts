@@ -1,5 +1,6 @@
 export type PackageCategory =
   | "Semua"
+  | "Akrab"
   | "Harian"
   | "Mingguan"
   | "Bulanan"
