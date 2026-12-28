@@ -63,21 +63,21 @@ export default function PWAInstallBanner() {
 
   return (
     <div className="fixed bottom-4 left-3 right-3 z-50 mx-auto max-w-md">
-      <div className="bg-[#0a1628] border border-blue-500/40 rounded-2xl p-3.5 shadow-2xl shadow-black/60 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0">
-          <Download className="w-5 h-5 text-white" />
+      <div className="bg-[#FAF7F0]/90 border border-[#B85C33]/40 rounded-2xl p-3.5 shadow-2xl shadow-black/60 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-xl bg-[#17352B] flex items-center justify-center flex-shrink-0">
+          <Download className="w-5 h-5 text-[#17352B]" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-black text-white leading-tight">
+          <p className="text-xs font-black text-[#17352B] leading-tight">
             Pasang di layar HP
           </p>
           {isIOS ? (
-            <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">
-              Ketuk <strong className="text-white">Bagikan</strong> lalu{" "}
-              <strong className="text-white">Tambah ke Layar Utama</strong>
+            <p className="text-[10px] text-[#5C6B62] mt-0.5 leading-snug">
+              Ketuk <strong className="text-[#17352B]">Bagikan</strong> lalu{" "}
+              <strong className="text-[#17352B]">Tambah ke Layar Utama</strong>
             </p>
           ) : (
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-[#5C6B62] mt-0.5">
               Akses lebih cepat tanpa buka browser
             </p>
           )}
@@ -86,14 +86,14 @@ export default function PWAInstallBanner() {
           {!isIOS && (
             <button
               onClick={handleInstall}
-              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[10px] font-black transition-colors"
+              className="px-3 py-1.5 bg-[#17352B] hover:bg-[#9C4A24] text-[#FAF7F0] rounded-lg text-[10px] font-black transition-colors"
             >
               Pasang
             </button>
           )}
           <button
             onClick={handleDismiss}
-            className="p-1.5 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
+            className="p-1.5 text-[#5C6B62] hover:text-[#9C4A24] bg-[#F3EDE0] hover:bg-[#F3EDE0] rounded-lg transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>

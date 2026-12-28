@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1628",
+  themeColor: "#FAF7F0",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -71,7 +71,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Arwani Store" />
       </head>
-      <body className="min-h-full bg-[#060e1c]">
+      <body className="min-h-full bg-[#FAF7F0]">
         <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
       </body>
     </html>

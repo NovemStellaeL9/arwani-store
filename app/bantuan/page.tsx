@@ -43,23 +43,23 @@ export default function Bantuan() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#081225] pb-28 text-white px-5 py-6 space-y-6">
+    <div className="flex flex-col min-h-screen bg-[#FAF7F0] pb-28 text-[#17352B] px-5 py-6 space-y-6">
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="flex items-center justify-between border-b border-[#DDD5C4] pb-4">
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-blue-400 font-bold hover:text-blue-300 transition-colors mb-1"
+            className="inline-flex items-center gap-1.5 text-xs text-[#9C4A24] font-bold hover:text-[#9C4A24] transition-colors mb-1"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             Kembali ke Beranda
           </Link>
-          <h1 className="text-xl font-black text-white tracking-wide">
+          <h1 className="text-xl font-black text-[#17352B] tracking-wide">
             Pusat Bantuan
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#5C6B62] mt-0.5">
             Panduan lengkap transaksi dan tanya jawab seputar layanan
           </p>
         </div>
@@ -67,47 +67,47 @@ export default function Bantuan() {
 
       {/* Panduan 3 Langkah */}
       <div className="space-y-3">
-        <h2 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+        <h2 className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider">
           Panduan Pembelian
         </h2>
-        <div className="bg-[#0e1a34] rounded-2xl p-5 border border-white/10 shadow-md space-y-4">
+        <div className="bg-white rounded-2xl p-5 border border-[#DDD5C4] shadow-md space-y-4">
           <div className="flex gap-3.5">
-            <div className="w-7 h-7 rounded-xl bg-blue-500/20 text-blue-400 text-xs font-black flex items-center justify-center flex-shrink-0 border border-blue-500/30">
+            <div className="w-7 h-7 rounded-xl bg-[#B85C33]/15 text-[#9C4A24] text-xs font-black flex items-center justify-center flex-shrink-0 border border-[#B85C33]/40">
               1
             </div>
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#17352B] uppercase tracking-wider">
                 Pilih Produk & Masukkan Nomor
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#4A5A52] mt-0.5 leading-relaxed">
                 Pilih paket kuota, masa aktif, atau voucher yang diinginkan dari katalog dan isi nomor handphone tujuan.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3.5 border-t border-white/5 pt-3">
-            <div className="w-7 h-7 rounded-xl bg-blue-500/20 text-blue-400 text-xs font-black flex items-center justify-center flex-shrink-0 border border-blue-500/30">
+          <div className="flex gap-3.5 border-t border-[#DDD5C4] pt-3">
+            <div className="w-7 h-7 rounded-xl bg-[#B85C33]/15 text-[#9C4A24] text-xs font-black flex items-center justify-center flex-shrink-0 border border-[#B85C33]/40">
               2
             </div>
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#17352B] uppercase tracking-wider">
                 Pilih Jalur Transaksi
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#4A5A52] mt-0.5 leading-relaxed">
                 Pilih proses otomatis langsung via API, atau konfirmasi manual melalui CS WhatsApp kami.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3.5 border-t border-white/5 pt-3">
-            <div className="w-7 h-7 rounded-xl bg-blue-500/20 text-blue-400 text-xs font-black flex items-center justify-center flex-shrink-0 border border-blue-500/30">
+          <div className="flex gap-3.5 border-t border-[#DDD5C4] pt-3">
+            <div className="w-7 h-7 rounded-xl bg-[#B85C33]/15 text-[#9C4A24] text-xs font-black flex items-center justify-center flex-shrink-0 border border-[#B85C33]/40">
               3
             </div>
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#17352B] uppercase tracking-wider">
                 Lacak Status Pesanan
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+              <p className="text-xs text-[#4A5A52] mt-0.5 leading-relaxed">
                 Simpan ID Referensi untuk melacak status transaksi Anda secara langsung di menu Transaksi.
               </p>
             </div>
@@ -117,7 +117,7 @@ export default function Bantuan() {
 
       {/* FAQ Accordion */}
       <div className="space-y-3">
-        <h2 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+        <h2 className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider">
           Pertanyaan yang Sering Diajukan
         </h2>
         <div className="space-y-2">
@@ -126,16 +126,16 @@ export default function Bantuan() {
             return (
               <div
                 key={i}
-                className="bg-[#0e1a34] border border-white/10 rounded-2xl overflow-hidden shadow-sm transition-all"
+                className="bg-white border border-[#DDD5C4] rounded-2xl overflow-hidden shadow-sm transition-all"
               >
                 <button
                   onClick={() => toggleFaq(i)}
-                  className="w-full px-4 py-3.5 text-left flex justify-between items-center text-white hover:bg-white/5 transition-colors focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  className="w-full px-4 py-3.5 text-left flex justify-between items-center text-[#17352B] hover:bg-[#F3EDE0] transition-colors focus:ring-2 focus:ring-[#B85C33] focus:outline-none"
                   aria-expanded={isOpen}
                 >
                   <span className="text-xs font-bold leading-snug">{faq.q}</span>
                   <svg
-                    className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ml-2 flex-shrink-0 ${
+                    className={`w-4 h-4 text-[#5C6B62] transform transition-transform duration-200 ml-2 flex-shrink-0 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                     fill="none"
@@ -147,7 +147,7 @@ export default function Bantuan() {
                   </svg>
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-2 text-xs text-slate-300 leading-relaxed border-t border-white/10">
+                  <div className="px-4 pb-4 pt-2 text-xs text-[#4A5A52] leading-relaxed border-t border-[#DDD5C4]">
                     {faq.a}
                   </div>
                 )}
@@ -158,15 +158,15 @@ export default function Bantuan() {
       </div>
 
       {/* Contact Prompt */}
-      <div className="bg-[#0e1a34] rounded-2xl p-5 border border-white/10 text-center space-y-3">
-        <p className="text-xs text-slate-300">
+      <div className="bg-white rounded-2xl p-5 border border-[#DDD5C4] text-center space-y-3">
+        <p className="text-xs text-[#4A5A52]">
           Masih memiliki pertanyaan atau kendala transaksi?
         </p>
         <a
           href="https://wa.me/6285967096912?text=Halo%20CS%20Arwani%20Store,%20saya%20butuh%20bantuan."
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#FAF7F0] text-xs font-bold uppercase tracking-wider transition-colors"
         >
           Hubungi CS WhatsApp
         </a>

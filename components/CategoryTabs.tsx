@@ -42,14 +42,14 @@ export default function CategoryTabs({
             onClick={() => onSelectCategory(cat.id)}
             className={`flex-shrink-0 flex items-center gap-1.5 px-3 min-h-11 rounded-xl text-xs font-bold transition-all ${
               isActive
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                : "bg-[#0d1b30] border border-white/8 text-slate-400 hover:text-white hover:border-white/20"
+                ? "bg-[#17352B] text-[#FAF7F0] shadow-md shadow-black/10"
+                : "bg-white border border-[#DDD5C4] text-[#5C6B62] hover:text-[#9C4A24] hover:border-[#DDD5C4]"
             }`}
           >
             <span>{cat.label}</span>
             {count !== undefined && (
               <span className={`text-[10px] px-1 py-0.5 rounded-md font-black ${
-                isActive ? "bg-white/20 text-white" : "bg-white/8 text-slate-300"
+                isActive ? "bg-white/20 text-[#17352B]" : "bg-[#F3EDE0] text-[#4A5A52]"
               }`}>
                 {count}
               </span>

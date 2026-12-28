@@ -40,17 +40,17 @@ export default function PhoneOperatorInput({
   };
 
   return (
-    <div className="bg-[#0e1a34] border border-white/10 rounded-3xl p-4 shadow-xl transition-all">
+    <div className="bg-white border border-[#DDD5C4] rounded-3xl p-4 shadow-xl transition-all">
       <div className="flex items-center justify-between mb-2">
         <label
           htmlFor="phone-input"
-          className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5"
+          className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider flex items-center gap-1.5"
         >
-          <Smartphone className="w-3.5 h-3.5 text-blue-400" />
+          <Smartphone className="w-3.5 h-3.5 text-[#9C4A24]" />
           Nomor Telepon Pelanggan
         </label>
         {currentOp && (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
             <CheckCircle2 className="w-3 h-3" />
             {currentOp}
           </span>
@@ -59,7 +59,7 @@ export default function PhoneOperatorInput({
 
       {/* Main Input Box */}
       <div className="relative flex items-center">
-        <div className="absolute left-3.5 flex items-center pointer-events-none text-slate-400">
+        <div className="absolute left-3.5 flex items-center pointer-events-none text-[#5C6B62]">
           <Phone className="w-4 h-4" />
         </div>
 
@@ -71,7 +71,7 @@ export default function PhoneOperatorInput({
           value={phoneNumber}
           onChange={handleChange}
           placeholder="Contoh: 081812345678"
-          className="w-full pl-10 pr-24 py-3.5 bg-black/30 border border-white/10 focus:border-blue-500 rounded-2xl text-white placeholder-slate-500 font-mono text-sm tracking-wide outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+          className="w-full pl-10 pr-24 py-3.5 bg-[#F3EDE0] border border-[#DDD5C4] focus:border-[#B85C33] rounded-2xl text-[#17352B] placeholder-[#7A857E] font-mono text-sm tracking-wide outline-none focus:ring-2 focus:ring-[#B85C33]/25 transition-all"
         />
 
         {/* Right side: Detected Operator Logo / Clear Button */}
@@ -81,7 +81,7 @@ export default function PhoneOperatorInput({
               type="button"
               onClick={onClear}
               aria-label="Hapus nomor"
-              className="p-1 text-slate-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+              className="p-1 text-[#5C6B62] hover:text-[#9C4A24] rounded-full bg-[#F3EDE0] hover:bg-[#F3EDE0] transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -105,7 +105,7 @@ export default function PhoneOperatorInput({
               </span>
             </div>
           ) : (
-            <span className="text-[10px] font-bold text-slate-300 uppercase px-2 py-1 bg-white/5 rounded-lg">
+            <span className="text-[10px] font-bold text-[#4A5A52] uppercase px-2 py-1 bg-[#F3EDE0] rounded-lg">
               Prefix 4 Digit
             </span>
           )}
@@ -113,22 +113,22 @@ export default function PhoneOperatorInput({
       </div>
 
       {/* Helper text / Status */}
-      <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+      <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#5C6B62]">
         <span>
           {currentOp
             ? `Paket ${currentOp} langsung difilter otomatis.`
             : "Ketik 4 digit nomor untuk filter otomatis operator."}
         </span>
         {phoneNumber.length > 0 && (
-          <span className="font-mono text-[10px] text-slate-400">
+          <span className="font-mono text-[10px] text-[#5C6B62]">
             {phoneNumber.length} digit
           </span>
         )}
       </div>
 
       {/* Operator Selector Pills (Hanya yang Ada di Server Pusat) */}
-      <div className="mt-3 pt-3 border-t border-white/5">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+      <div className="mt-3 pt-3 border-t border-[#DDD5C4]">
+        <p className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wider mb-2">
           Pilih Operator Tersedia di Server:
         </p>
         <div className="grid grid-cols-3 gap-1.5">
@@ -142,8 +142,8 @@ export default function PhoneOperatorInput({
                 onClick={() => onOperatorSelectManual?.(op)}
                 className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-center ${
                   isSelected
-                    ? "bg-blue-600/30 border-blue-500 text-white shadow-md shadow-blue-600/20"
-                    : "bg-white/[0.03] border-white/5 hover:border-white/20 text-slate-300"
+                    ? "bg-[#17352B]/30 border-[#B85C33] text-[#FAF7F0] shadow-md shadow-blue-600/20"
+                    : "bg-white/[0.03] border-[#DDD5C4] hover:border-[#DDD5C4] text-[#4A5A52]"
                 }`}
               >
                 <div className="w-5 h-5 relative mb-1 flex items-center justify-center">

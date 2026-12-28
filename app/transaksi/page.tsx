@@ -71,28 +71,28 @@ function TransaksiContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#081225] px-5 py-6 text-white space-y-6">
+    <div className="min-h-screen bg-[#FAF7F0] px-5 py-6 text-[#17352B] space-y-6">
       {/* Top Header */}
       <div className="flex items-center gap-3">
         <Link
           href="/"
-          className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors text-slate-300 hover:text-white"
+          className="p-2 bg-[#F3EDE0] hover:bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl transition-colors text-[#4A5A52] hover:text-[#9C4A24]"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
           <h1 className="text-base font-black tracking-wide">Lacak Pesanan Kuota</h1>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#5C6B62]">
             Periksa status real-time pembayaran &amp; injeksi paket
           </p>
         </div>
       </div>
 
       {/* Search Box */}
-      <div className="bg-[#0e1a34] p-4 rounded-3xl border border-white/10 shadow-xl space-y-3">
+      <div className="bg-white p-4 rounded-3xl border border-[#DDD5C4] shadow-xl space-y-3">
         <label
           htmlFor="ref-search"
-          className="text-xs font-bold text-slate-300 uppercase tracking-wider block"
+          className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider block"
         >
           ID Referensi Transaksi
         </label>
@@ -103,12 +103,12 @@ function TransaksiContent() {
             value={searchRef}
             onChange={(e) => setSearchRef(e.target.value)}
             placeholder="Contoh: ARW-261109-12345"
-            className="flex-1 bg-black/40 border border-white/10 focus:border-blue-500 px-4 py-3 rounded-2xl text-white font-mono text-xs uppercase tracking-wider outline-none"
+            className="flex-1 bg-[#F3EDE0] border border-[#DDD5C4] focus:border-[#B85C33] px-4 py-3 rounded-2xl text-[#17352B] font-mono text-xs uppercase tracking-wider outline-none"
           />
           <button
             onClick={() => handleCheck(searchRef)}
             disabled={checkLoading}
-            className="px-4 py-3 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/30 transition-all disabled:opacity-50"
+            className="px-4 py-3 bg-[#17352B] hover:bg-[#9C4A24] active:scale-95 text-[#FAF7F0] rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-black/10 transition-all disabled:opacity-50"
           >
             {checkLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -120,7 +120,7 @@ function TransaksiContent() {
         </div>
 
         {checkError && (
-          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 flex items-center gap-2">
+          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-600 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{checkError}</span>
           </div>
@@ -129,20 +129,20 @@ function TransaksiContent() {
 
       {/* Result Card */}
       {activeCheckResult && (
-        <div className="bg-[#0e1a34] p-5 rounded-3xl border border-white/10 shadow-2xl space-y-4 animate-fadeIn">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="bg-white p-5 rounded-3xl border border-[#DDD5C4] shadow-2xl space-y-4 animate-fadeIn">
+          <div className="flex items-center justify-between pb-3 border-b border-[#DDD5C4]">
             <div>
-              <span className="text-[10px] text-slate-400 block">ID Referensi</span>
+              <span className="text-[10px] text-[#5C6B62] block">ID Referensi</span>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-sm font-bold text-white">
+                <span className="font-mono text-sm font-bold text-[#17352B]">
                   {activeCheckResult.refid}
                 </span>
                 <button
                   onClick={() => handleCopy(activeCheckResult.refid)}
-                  className="p-1 text-slate-400 hover:text-white"
+                  className="p-1 text-[#5C6B62] hover:text-[#9C4A24]"
                 >
                   {copied ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -154,12 +154,12 @@ function TransaksiContent() {
             <span
               className={`px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 border ${
                 activeCheckResult.status === "SUCCESS"
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                  ? "bg-emerald-500/20 text-emerald-800 border-emerald-500/30"
                   : activeCheckResult.status === "PENDING"
-                  ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                  ? "bg-amber-500/20 text-[#9C4A24] border-amber-500/30"
                   : activeCheckResult.status === "PROCESSING" || activeCheckResult.status === "PAID"
-                  ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-                  : "bg-red-500/20 text-red-300 border-red-500/30"
+                  ? "bg-[#B85C33]/15 text-[#9C4A24] border-[#B85C33]/40"
+                  : "bg-red-500/20 text-red-700 border-red-500/30"
               }`}
             >
               {activeCheckResult.status === "SUCCESS" ? (
@@ -175,40 +175,40 @@ function TransaksiContent() {
 
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between">
-              <span className="text-slate-400">Nomor Tujuan:</span>
-              <span className="font-mono font-bold text-white">
+              <span className="text-[#5C6B62]">Nomor Tujuan:</span>
+              <span className="font-mono font-bold text-[#17352B]">
                 {activeCheckResult.phoneNumber}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Paket Kuota:</span>
-              <span className="font-bold text-white text-right max-w-[60%]">
+              <span className="text-[#5C6B62]">Paket Kuota:</span>
+              <span className="font-bold text-[#17352B] text-right max-w-[60%]">
                 {activeCheckResult.productName}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Metode Pembayaran:</span>
-              <span className="font-mono font-bold text-blue-400">
+              <span className="text-[#5C6B62]">Metode Pembayaran:</span>
+              <span className="font-mono font-bold text-[#9C4A24]">
                 {activeCheckResult.paymentMethod}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Total Pembayaran:</span>
-              <span className="font-mono font-black text-emerald-400">
+              <span className="text-[#5C6B62]">Total Pembayaran:</span>
+              <span className="font-mono font-black text-emerald-700">
                 {formatRupiah(activeCheckResult.totalAmount)}
               </span>
             </div>
             {activeCheckResult.sn && (
-              <div className="flex justify-between pt-2 border-t border-white/10">
-                <span className="text-slate-400">Serial Number (SN):</span>
-                <span className="font-mono text-amber-300 font-bold">
+              <div className="flex justify-between pt-2 border-t border-[#DDD5C4]">
+                <span className="text-[#5C6B62]">Serial Number (SN):</span>
+                <span className="font-mono text-[#9C4A24] font-bold">
                   {activeCheckResult.sn}
                 </span>
               </div>
             )}
-            <div className="pt-2 border-t border-white/10">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Catatan Sistem:</span>
-              <p className="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2.5 rounded-xl border border-white/5">
+            <div className="pt-2 border-t border-[#DDD5C4]">
+              <span className="text-[10px] text-[#5C6B62] block mb-0.5">Catatan Sistem:</span>
+              <p className="text-[11px] text-[#4A5A52] leading-relaxed bg-[#F3EDE0] p-2.5 rounded-xl border border-[#DDD5C4]">
                 {activeCheckResult.message || "Transaksi tercatat di sistem."}
               </p>
             </div>
@@ -224,7 +224,7 @@ function TransaksiContent() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+              className="w-full py-2.5 bg-[#25D366] hover:bg-[#20ba5a] text-[#FAF7F0] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Bantuan CS WhatsApp</span>
@@ -240,8 +240,8 @@ export default function TransaksiPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#081225] flex items-center justify-center text-white">
-          <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+        <div className="min-h-screen bg-[#FAF7F0] flex items-center justify-center text-[#17352B]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#9C4A24]" />
         </div>
       }
     >

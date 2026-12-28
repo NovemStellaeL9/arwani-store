@@ -42,15 +42,15 @@ export default function AkrabAreaPicker({
 
 
   return (
-    <div className="bg-[#0d1b30] border border-amber-400/25 rounded-2xl p-3 mb-2.5">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
-        <MapPin className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+    <div className="bg-white border border-amber-400/25 rounded-2xl p-3 mb-2.5">
+      <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#4A5A52]">
+        <MapPin className="w-3.5 h-3.5 text-[#9C4A24]" aria-hidden="true" />
         Cek kuota Akrab sesuai kabupaten/kota nomor tujuan
       </p>
 
       <div className="relative mt-2">
         <Search
-          className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+          className="w-4 h-4 text-[#5C6B62] absolute left-3 top-1/2 -translate-y-1/2"
           aria-hidden="true"
         />
         <input
@@ -66,12 +66,12 @@ export default function AkrabAreaPicker({
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder="Ketik nama kabupaten/kota, mis. Magetan"
           aria-label="Cari kabupaten atau kota nomor tujuan"
-          className="w-full min-h-11 rounded-xl bg-white/5 border border-white/10 pl-9 pr-3 text-[12px] font-bold text-white placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          className="w-full min-h-11 rounded-xl bg-[#F3EDE0] border border-[#DDD5C4] pl-9 pr-3 text-[12px] font-bold text-[#17352B] placeholder:text-[#5C6B62] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         />
         {open && matches.length > 0 && (
           <ul
             aria-label="Hasil pencarian kabupaten/kota"
-            className="absolute z-20 left-0 right-0 mt-1.5 rounded-xl border border-white/10 bg-[#0a1626] shadow-xl overflow-hidden"
+            className="absolute z-20 left-0 right-0 mt-1.5 rounded-xl border border-[#DDD5C4] bg-[#FAF7F0]/90 shadow-xl overflow-hidden"
           >
             {matches.map((r) => (
               <li key={`${r.name}-${r.province}`}>
@@ -79,15 +79,15 @@ export default function AkrabAreaPicker({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pickRegency(r)}
-                  className="w-full min-h-11 px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="w-full min-h-11 px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-[#F3EDE0] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
-                  <span className="text-[12px] font-bold text-white">
+                  <span className="text-[12px] font-bold text-[#17352B]">
                     {r.name}
-                    <span className="block text-[10px] font-normal text-slate-400">
+                    <span className="block text-[10px] font-normal text-[#5C6B62]">
                       {r.province}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-lg bg-amber-400/15 border border-amber-400/30 px-2 py-1 text-[10px] font-black text-amber-300">
+                  <span className="shrink-0 rounded-lg bg-[#B85C33]/10 border border-amber-400/30 px-2 py-1 text-[10px] font-black text-[#9C4A24]">
                     Area {r.area}
                   </span>
                 </button>
@@ -97,7 +97,7 @@ export default function AkrabAreaPicker({
         )}
       </div>
 
-      <p className="text-[10px] text-slate-400 mt-2" aria-live="polite">
+      <p className="text-[10px] text-[#5C6B62] mt-2" aria-live="polite">
         {selected
           ? `${selected.name}, ${selected.province} — Area ${selected.area}. Kartu Akrab menampilkan kuota lokal untuk area itu.`
           : value
