@@ -181,55 +181,55 @@ export default function AdminDashboard() {
   // Login Gate
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-[#081225] flex items-center justify-center p-5 text-white">
-        <div className="w-full max-w-sm bg-[#0e1a34] rounded-3xl p-6 border border-white/10 shadow-2xl space-y-5">
+      <div className="min-h-screen bg-[#FAF7F0] flex items-center justify-center p-5 text-[#17352B]">
+        <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-[#DDD5C4] shadow-2xl space-y-5">
           <div className="text-center space-y-1">
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 mx-auto flex items-center justify-center mb-2 border border-blue-500/30">
+            <div className="w-12 h-12 rounded-2xl bg-[#B85C33]/15 text-[#9C4A24] mx-auto flex items-center justify-center mb-2 border border-[#B85C33]/40">
               <Lock className="w-6 h-6" />
             </div>
-            <h1 className="text-lg font-black text-white">Panel Konfigurasi Admin</h1>
-            <p className="text-xs text-slate-400">Arwani D&apos;Gabriel Store</p>
+            <h1 className="text-lg font-black text-[#17352B]">Panel Konfigurasi Admin</h1>
+            <p className="text-xs text-[#5C6B62]">Arwani D&apos;Gabriel Store</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Username</label>
+              <label className="block text-xs font-bold text-[#4A5A52] mb-1">Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Masukkan username admin"
-                className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white text-xs font-medium focus:ring-2 focus:ring-blue-400 outline-none"
+                className="w-full px-4 py-2.5 bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl text-[#17352B] text-xs font-medium focus:ring-2 focus:ring-[#B85C33] outline-none"
                 autoFocus
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Password</label>
+              <label className="block text-xs font-bold text-[#4A5A52] mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password admin"
-                className="w-full px-4 py-2.5 bg-black/40 border border-white/10 rounded-xl text-white text-xs font-medium focus:ring-2 focus:ring-blue-400 outline-none"
+                className="w-full px-4 py-2.5 bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl text-[#17352B] text-xs font-medium focus:ring-2 focus:ring-[#B85C33] outline-none"
               />
             </div>
 
             {loginError && (
-              <p className="text-xs text-red-400 font-bold bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">
+              <p className="text-xs text-red-600 font-bold bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">
                 {loginError}
               </p>
             )}
 
             <button
               type="submit"
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-blue-600/30 active:scale-95"
+              className="w-full py-3 bg-[#17352B] hover:bg-[#9C4A24] text-[#FAF7F0] rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-black/10 active:scale-95"
             >
               Masuk Dashboard
             </button>
           </form>
 
           <div className="text-center">
-            <Link href="/" className="text-xs text-slate-400 hover:text-white">
+            <Link href="/" className="text-xs text-[#5C6B62] hover:text-[#9C4A24]">
               &larr; Kembali ke Beranda Toko
             </Link>
           </div>
@@ -243,25 +243,25 @@ export default function AdminDashboard() {
   const profitNum = getMarkupAmount(costNum);
 
   return (
-    <div className="min-h-screen bg-[#081225] pb-24 text-white">
+    <div className="min-h-screen bg-[#FAF7F0] pb-24 text-[#17352B]">
       {/* Top Navbar */}
-      <div className="bg-[#0e1a34] px-5 py-4 border-b border-white/10 flex items-center justify-between sticky top-0 z-20">
+      <div className="bg-white px-5 py-4 border-b border-[#DDD5C4] flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="p-1.5 bg-white/5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 bg-[#F3EDE0] hover:bg-[#F3EDE0] rounded-xl text-[#4A5A52] hover:text-[#9C4A24] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <h1 className="text-sm font-black tracking-wide">Panel Kontrol Admin</h1>
-            <p className="text-[10px] text-slate-400">Pengaturan Margin &amp; Integrasi Provider</p>
+            <p className="text-[10px] text-[#5C6B62]">Pengaturan Margin &amp; Integrasi Provider</p>
           </div>
         </div>
 
         <button
           onClick={handleLogout}
-          className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-xl text-xs font-bold transition-colors"
+          className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 rounded-xl text-xs font-bold transition-colors"
         >
           Keluar
         </button>
@@ -269,13 +269,13 @@ export default function AdminDashboard() {
 
       <div className="p-4 space-y-4">
         {/* Navigation Tabs */}
-        <div className="flex gap-1.5 bg-[#0e1a34] p-1.5 rounded-2xl border border-white/10 overflow-x-auto">
+        <div className="flex gap-1.5 bg-white p-1.5 rounded-2xl border border-[#DDD5C4] overflow-x-auto">
           <button
             onClick={() => setActiveTab("markup")}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
               activeTab === "markup"
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#17352B] text-[#FAF7F0] shadow-md shadow-black/10"
+                : "text-[#5C6B62] hover:text-[#9C4A24]"
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -286,8 +286,8 @@ export default function AdminDashboard() {
             onClick={() => setActiveTab("api")}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
               activeTab === "api"
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#17352B] text-[#FAF7F0] shadow-md shadow-black/10"
+                : "text-[#5C6B62] hover:text-[#9C4A24]"
             }`}
           >
             <Key className="w-3.5 h-3.5" />
@@ -298,8 +298,8 @@ export default function AdminDashboard() {
             onClick={() => setActiveTab("webhook")}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
               activeTab === "webhook"
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#17352B] text-[#FAF7F0] shadow-md shadow-black/10"
+                : "text-[#5C6B62] hover:text-[#9C4A24]"
             }`}
           >
             <Send className="w-3.5 h-3.5" />
@@ -310,8 +310,8 @@ export default function AdminDashboard() {
             onClick={() => setActiveTab("transactions")}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
               activeTab === "transactions"
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#17352B] text-[#FAF7F0] shadow-md shadow-black/10"
+                : "text-[#5C6B62] hover:text-[#9C4A24]"
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
@@ -322,14 +322,14 @@ export default function AdminDashboard() {
         {/* TAB 1: MARKUP & PRICING RULES */}
         {activeTab === "markup" && (
           <div className="space-y-4">
-            <div className="bg-[#0e1a34] p-5 rounded-3xl border border-white/10 shadow-xl space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-[#DDD5C4] shadow-xl space-y-4">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-[#9C4A24] flex items-center justify-center">
                   <Calculator className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black">Aturan Logika Markup Harga</h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#5C6B62]">
                     Fungsi pembantu calculateSellingPrice(costPrice) otomatis diterapkan ke seluruh produk
                   </p>
                 </div>
@@ -337,39 +337,39 @@ export default function AdminDashboard() {
 
               {/* Formula Rules Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-black/30 p-4 rounded-2xl border border-white/10 space-y-1.5">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
+                <div className="bg-[#F3EDE0] p-4 rounded-2xl border border-[#DDD5C4] space-y-1.5">
+                  <span className="text-[10px] font-bold text-[#9C4A24] uppercase tracking-wider block">
                     Tier 1: Modal &gt; Rp 85.000
                   </span>
-                  <p className="text-sm font-black text-white">Markup Tetap: +Rp 10.000</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-sm font-black text-[#17352B]">Markup Tetap: +Rp 10.000</p>
+                  <p className="text-[11px] text-[#5C6B62]">
                     Formula: Harga Jual = costPrice + 10.000. Contoh: Modal Rp 90.000 &rarr; Jual Rp 100.000.
                   </p>
                 </div>
 
-                <div className="bg-black/30 p-4 rounded-2xl border border-white/10 space-y-1.5">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                <div className="bg-[#F3EDE0] p-4 rounded-2xl border border-[#DDD5C4] space-y-1.5">
+                  <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">
                     Tier 2: Modal &le; Rp 85.000
                   </span>
-                  <p className="text-sm font-black text-white">Markup Dinamis: +Rp 5.000</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-sm font-black text-[#17352B]">Markup Dinamis: +Rp 5.000</p>
+                  <p className="text-[11px] text-[#5C6B62]">
                     Formula: Harga Jual = costPrice + 5.000 (dibulatkan ke kelipatan Rp 500 terdekat).
                   </p>
                 </div>
               </div>
 
               {/* Interactive Simulator */}
-              <div className="bg-[#122244] p-4 rounded-2xl border border-blue-500/30 space-y-3">
-                <h4 className="text-xs font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="bg-[#F3EDE0] p-4 rounded-2xl border border-[#B85C33]/40 space-y-3">
+                <h4 className="text-xs font-bold text-[#9C4A24] uppercase tracking-wider flex items-center gap-1.5">
                   <TrendingUp className="w-4 h-4" />
                   Kalkulator Simulasi Keuntungan
                 </h4>
                 <div>
-                  <label className="text-[10px] text-slate-300 block mb-1">
+                  <label className="text-[10px] text-[#4A5A52] block mb-1">
                     Masukkan Contoh Harga Modal/Kulakan (costPrice):
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[#5C6B62]">
                       Rp
                     </span>
                     <input
@@ -377,27 +377,27 @@ export default function AdminDashboard() {
                       value={simCost}
                       onChange={(e) => setSimCost(e.target.value)}
                       placeholder="50000"
-                      className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-white/15 rounded-xl font-mono text-sm text-white outline-none focus:border-blue-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl font-mono text-sm text-[#17352B] outline-none focus:border-[#B85C33]"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-white/10">
-                  <div className="bg-black/30 p-2.5 rounded-xl">
-                    <span className="text-[9px] text-slate-400 uppercase block">Harga Modal</span>
-                    <span className="font-mono text-xs font-bold text-slate-200">
+                <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-[#DDD5C4]">
+                  <div className="bg-[#F3EDE0] p-2.5 rounded-xl">
+                    <span className="text-[9px] text-[#5C6B62] uppercase block">Harga Modal</span>
+                    <span className="font-mono text-xs font-bold text-[#33473D]">
                       {formatRupiah(costNum)}
                     </span>
                   </div>
-                  <div className="bg-black/30 p-2.5 rounded-xl">
-                    <span className="text-[9px] text-emerald-400 uppercase block">Margin Untung</span>
-                    <span className="font-mono text-xs font-black text-emerald-400">
+                  <div className="bg-[#F3EDE0] p-2.5 rounded-xl">
+                    <span className="text-[9px] text-emerald-700 uppercase block">Margin Untung</span>
+                    <span className="font-mono text-xs font-black text-emerald-700">
                       +{formatRupiah(profitNum)}
                     </span>
                   </div>
-                  <div className="bg-blue-600/20 border border-blue-500/40 p-2.5 rounded-xl">
-                    <span className="text-[9px] text-blue-300 uppercase block">Harga Jual Akhir</span>
-                    <span className="font-mono text-xs font-black text-white">
+                  <div className="bg-[#17352B]/20 border border-[#B85C33]/40 p-2.5 rounded-xl">
+                    <span className="text-[9px] text-[#9C4A24] uppercase block">Harga Jual Akhir</span>
+                    <span className="font-mono text-xs font-black text-[#17352B]">
                       {formatRupiah(sellingNum)}
                     </span>
                   </div>
@@ -410,14 +410,14 @@ export default function AdminDashboard() {
         {/* TAB 2: API PROVIDER CONFIG */}
         {activeTab === "api" && (
           <div className="space-y-4">
-            <div className="bg-[#0e1a34] p-5 rounded-3xl border border-white/10 shadow-xl space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-[#DDD5C4] shadow-xl space-y-4">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#B85C33]/15 text-[#9C4A24] flex items-center justify-center">
                   <Key className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black">Konfigurasi API Provider Kuota</h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#5C6B62]">
                     Hubungkan ke Ruang Kuota, Digiflazz, atau Atlantic Pedia
                   </p>
                 </div>
@@ -425,13 +425,13 @@ export default function AdminDashboard() {
 
               {/* Provider Selection */}
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-[#4A5A52] block mb-1">
                   Pilihan Supplier / Provider
                 </label>
                 <select
                   value={providerType}
                   onChange={(e) => setProviderType(e.target.value)}
-                  className="w-full p-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white outline-none focus:border-blue-500"
+                  className="w-full p-2.5 bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl text-xs text-[#17352B] outline-none focus:border-[#B85C33]"
                 >
                   <option value="Ruang Kuota">Ruang Kuota (service.ruang-kuota.my.id)</option>
                   <option value="Digiflazz">Digiflazz API (Production Ready)</option>
@@ -439,30 +439,30 @@ export default function AdminDashboard() {
                 </select>
               </div>
 
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#5C6B62]">
                 API key provider hanya diatur lewat environment server
                 (RUANG_KUOTA_API_KEY) dan tidak pernah disimpan di browser.
               </p>
 
               {/* Status Saldo Server */}
               {memberInfo && (
-                <div className="bg-black/30 p-4 rounded-2xl border border-white/5 space-y-2 text-xs">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <div className="bg-[#F3EDE0] p-4 rounded-2xl border border-[#DDD5C4] space-y-2 text-xs">
+                  <span className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wider block">
                     Status Server Aktif
                   </span>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Akun Member:</span>
-                    <span className="font-bold text-white">{memberInfo.username}</span>
+                    <span className="text-[#5C6B62]">Akun Member:</span>
+                    <span className="font-bold text-[#17352B]">{memberInfo.username}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Saldo Provider:</span>
-                    <span className="font-mono font-black text-emerald-400">
+                    <span className="text-[#5C6B62]">Saldo Provider:</span>
+                    <span className="font-mono font-black text-emerald-700">
                       {memberInfo.saldo === null ? "Tidak dicek dari panel" : formatRupiah(memberInfo.saldo)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Kunci API Terpasang:</span>
-                    <span className="font-mono text-slate-300">{memberInfo.apiKeyMasked}</span>
+                    <span className="text-[#5C6B62]">Kunci API Terpasang:</span>
+                    <span className="font-mono text-[#4A5A52]">{memberInfo.apiKeyMasked}</span>
                   </div>
                 </div>
               )}
@@ -473,22 +473,22 @@ export default function AdminDashboard() {
         {/* TAB 3: WEBHOOK & GATEWAY */}
         {activeTab === "webhook" && (
           <div className="space-y-4">
-            <div className="bg-[#0e1a34] p-5 rounded-3xl border border-white/10 shadow-xl space-y-4">
+            <div className="bg-white p-5 rounded-3xl border border-[#DDD5C4] shadow-xl space-y-4">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-700 flex items-center justify-center">
                   <Send className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black">URL Endpoint Webhook Pembayaran</h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#5C6B62]">
                     Masukkan URL ini ke dashboard Midtrans, Tripay, atau Provider Anda
                   </p>
                 </div>
               </div>
 
               {/* Webhook Endpoint Box */}
-              <div className="bg-black/40 p-3.5 rounded-2xl border border-white/10 flex items-center justify-between">
-                <span className="font-mono text-xs text-blue-300 break-all">
+              <div className="bg-[#F3EDE0] p-3.5 rounded-2xl border border-[#DDD5C4] flex items-center justify-between">
+                <span className="font-mono text-xs text-[#9C4A24] break-all">
                   {typeof window !== "undefined"
                     ? `${window.location.origin}/api/webhook`
                     : "https://your-domain.vercel.app/api/webhook"}
@@ -503,7 +503,7 @@ export default function AdminDashboard() {
                       "webhook"
                     )
                   }
-                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 flex-shrink-0 ml-2"
+                  className="px-3 py-1.5 bg-[#17352B] hover:bg-[#9C4A24] text-[#FAF7F0] rounded-lg text-xs font-bold flex items-center gap-1 flex-shrink-0 ml-2"
                 >
                   {copiedText === "webhook" ? (
                     <Check className="w-3.5 h-3.5" />
@@ -515,7 +515,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Simulation Webhook Trigger */}
-              <div className="bg-[#122244] p-4 rounded-2xl border border-purple-500/30 space-y-3">
+              <div className="bg-[#F3EDE0] p-4 rounded-2xl border border-purple-500/30 space-y-3">
                 <h4 className="text-xs font-bold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Send className="w-3.5 h-3.5" />
                   Simulator Callback Pembayaran (Test Mode)
@@ -524,7 +524,7 @@ export default function AdminDashboard() {
                   <select
                     value={simStatus}
                     onChange={(e) => setSimStatus(e.target.value as "00" | "01" | "02")}
-                    className="p-2 bg-black/40 border border-white/15 rounded-xl text-xs text-white outline-none"
+                    className="p-2 bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl text-xs text-[#17352B] outline-none"
                   >
                     <option value="00">Status 00 (Lunas &amp; Auto Injeksi)</option>
                     <option value="01">Status 01 (Pembayaran Ditolak/Gagal)</option>
@@ -533,7 +533,7 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={handleSimulateWebhook}
                     disabled={isSimulatingWebhook}
-                    className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-all"
+                    className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-[#17352B] rounded-xl text-xs font-bold flex items-center gap-1 transition-all"
                   >
                     {isSimulatingWebhook ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -547,23 +547,23 @@ export default function AdminDashboard() {
 
               {/* Webhook History */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider">
                   Log Permintaan Webhook Masuk ({webhookLogs.length})
                 </h4>
                 {webhookLogs.length === 0 ? (
-                  <p className="text-xs text-slate-500 italic">Belum ada webhook yang diterima.</p>
+                  <p className="text-xs text-[#5C6B62] italic">Belum ada webhook yang diterima.</p>
                 ) : (
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {webhookLogs.slice(0, 10).map((log) => (
                       <div
                         key={log.id}
-                        className="bg-black/30 p-2.5 rounded-xl border border-white/5 text-[11px] font-mono space-y-1"
+                        className="bg-[#F3EDE0] p-2.5 rounded-xl border border-[#DDD5C4] text-[11px] font-mono space-y-1"
                       >
-                        <div className="flex justify-between text-slate-400">
+                        <div className="flex justify-between text-[#5C6B62]">
                           <span>{log.id}</span>
                           <span>{new Date(log.receivedAt).toLocaleTimeString("id-ID")}</span>
                         </div>
-                        <div className="text-emerald-400 break-all">
+                        <div className="text-emerald-700 break-all">
                           {typeof log.body === "string" ? log.body : JSON.stringify(log.body)}
                         </div>
                       </div>
@@ -577,13 +577,13 @@ export default function AdminDashboard() {
 
         {/* TAB 4: TRANSACTIONS LIST */}
         {activeTab === "transactions" && (
-          <div className="bg-[#0e1a34] p-5 rounded-3xl border border-white/10 shadow-xl space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-[#DDD5C4] shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black">Daftar Transaksi Real-Time</h3>
               <button
                 type="button"
                 onClick={loadTransactions}
-                className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                className="text-xs text-[#9C4A24] hover:text-[#9C4A24] flex items-center gap-1"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Segarkan</span>
@@ -591,7 +591,7 @@ export default function AdminDashboard() {
             </div>
 
             {transactions.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-6">
+              <p className="text-xs text-[#5C6B62] text-center py-6">
                 Belum ada transaksi yang dilakukan pelanggan.
               </p>
             ) : (
@@ -599,34 +599,34 @@ export default function AdminDashboard() {
                 {transactions.map((tx) => (
                   <div
                     key={tx.refid}
-                    className="bg-black/30 p-3.5 rounded-2xl border border-white/5 text-xs space-y-2"
+                    className="bg-[#F3EDE0] p-3.5 rounded-2xl border border-[#DDD5C4] text-xs space-y-2"
                   >
                     <div className="flex justify-between items-center">
-                      <span className="font-mono font-bold text-white">{tx.refid}</span>
+                      <span className="font-mono font-bold text-[#17352B]">{tx.refid}</span>
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                           tx.status === "SUCCESS"
-                            ? "bg-emerald-500/20 text-emerald-400"
+                            ? "bg-emerald-500/20 text-emerald-700"
                             : tx.status === "PENDING"
-                            ? "bg-amber-500/20 text-amber-400"
-                            : "bg-blue-500/20 text-blue-400"
+                            ? "bg-amber-500/20 text-[#9C4A24]"
+                            : "bg-[#B85C33]/15 text-[#9C4A24]"
                         }`}
                       >
                         {tx.statusLabel || tx.status}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-slate-400 text-[11px]">
+                    <div className="flex justify-between text-[#5C6B62] text-[11px]">
                       <span>{tx.phoneNumber} ({tx.operator})</span>
-                      <span className="font-mono font-bold text-white">
+                      <span className="font-mono font-bold text-[#17352B]">
                         {formatRupiah(tx.totalAmount)}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-300 font-medium">{tx.productName}</p>
+                    <p className="text-[11px] text-[#4A5A52] font-medium">{tx.productName}</p>
 
                     {tx.sn && (
-                      <p className="text-[10px] font-mono text-amber-300">SN: {tx.sn}</p>
+                      <p className="text-[10px] font-mono text-[#9C4A24]">SN: {tx.sn}</p>
                     )}
                   </div>
                 ))}

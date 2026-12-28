@@ -64,13 +64,13 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
     product.stock > 0 ? `Sisa ${product.stock}` : "Habis";
 
   const stockColor =
-    product.stock >= 999 ? "text-emerald-400" :
-    product.stock > 10 ? "text-emerald-400" :
-    product.stock > 0 ? "text-amber-400" : "text-red-400";
+    product.stock >= 999 ? "text-emerald-700" :
+    product.stock > 10 ? "text-emerald-700" :
+    product.stock > 0 ? "text-[#9C4A24]" : "text-red-600";
 
   return (
     <div
-      className={`group relative w-full text-left bg-[#0d1b30] hover:bg-[#102040] hover:-translate-y-0.5 border ${isAkrab ? "border-amber-400/35 hover:border-amber-400/60" : "border-white/8 hover:border-blue-500/40"} rounded-2xl p-3.5 shadow-sm transition-all duration-150 flex flex-col gap-2.5 ${outOfStock ? "opacity-60" : ""}`}
+      className={`group relative w-full text-left bg-white hover:bg-[#FDFBF6] hover:-translate-y-0.5 border ${isAkrab ? "border-[#B85C33]/45 hover:border-[#B85C33]/70" : "border-[#DDD5C4] hover:border-[#B85C33]/60"} rounded-2xl p-3.5 shadow-sm transition-all duration-150 flex flex-col gap-2.5 ${outOfStock ? "opacity-60" : ""}`}
     >
       <button
         type="button"
@@ -87,7 +87,7 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
           if (isAkrab && !showQuotaDetail) setExpanded((v) => !v);
           else onSelect(product);
         }}
-        className="w-full text-left flex flex-col gap-2.5 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-xl disabled:cursor-not-allowed"
+        className="w-full text-left flex flex-col gap-2.5 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B85C33] rounded-xl disabled:cursor-not-allowed"
       >
       <span className="flex items-center justify-between">
         <span className="flex items-center gap-1.5">
@@ -104,14 +104,14 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
             {product.operator}
           </span>
           {isAkrab && (
-            <span className="flex items-center gap-0.5 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-400/15 text-amber-300 border-amber-400/40">
+            <span className="flex items-center gap-0.5 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border bg-[#B85C33]/10 text-[#9C4A24] border-[#B85C33]/45">
               <Flame className="w-2.5 h-2.5" aria-hidden="true" />
               Terlaris
             </span>
           )}
         </span>
         {!isAkrab && (
-          <span className="flex items-center gap-1 text-[10px] text-slate-300 whitespace-nowrap">
+          <span className="flex items-center gap-1 text-[10px] text-[#4A5A52] whitespace-nowrap">
             <Clock className="w-2.5 h-2.5" aria-hidden="true" />
             <span>{product.validity}</span>
           </span>
@@ -119,20 +119,20 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
       </span>
 
       <span>
-        <span className="block text-base font-black text-white leading-none">
+        <span className="block text-base font-black text-[#17352B] leading-none">
           {cardTitle}
         </span>
         {(!isAkrab || detailVisible) &&
           quotaLines.map((line) => (
             <span
               key={line}
-              className="block text-[11px] text-slate-300 mt-0.5 line-clamp-1 leading-snug"
+              className="block text-[11px] text-[#4A5A52] mt-0.5 line-clamp-1 leading-snug"
             >
               {line}
             </span>
           ))}
         {isAkrab && !showQuotaDetail && (
-          <span className="flex items-center gap-0.5 text-[11px] font-bold text-amber-300 mt-0.5">
+          <span className="flex items-center gap-0.5 text-[11px] font-bold text-[#9C4A24] mt-0.5">
             {expanded ? (
               <>
                 Tutup rincian
@@ -150,11 +150,11 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
 
       <span className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1">
-          <Package className="w-2.5 h-2.5 text-slate-500" aria-hidden="true" />
+          <Package className="w-2.5 h-2.5 text-[#5C6B62]" aria-hidden="true" />
           <span className={`text-[10px] font-bold ${stockColor}`}>{stockDisplay}</span>
         </span>
         {isAkrab && (
-          <span className="flex items-center gap-1 text-[10px] text-slate-300 whitespace-nowrap">
+          <span className="flex items-center gap-1 text-[10px] text-[#4A5A52] whitespace-nowrap">
             <Clock className="w-2.5 h-2.5" aria-hidden="true" />
             <span>{product.validity}</span>
           </span>
@@ -163,8 +163,8 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
 
       </button>
 
-      <span className="flex items-center justify-between pt-2 border-t border-white/5 mt-auto">
-        <span className="text-[13px] sm:text-sm font-black text-emerald-400 font-mono whitespace-nowrap">
+      <span className="flex items-center justify-between pt-2 border-t border-[#DDD5C4] mt-auto">
+        <span className="text-[13px] sm:text-sm font-black text-emerald-700 font-mono whitespace-nowrap">
           {formatRupiah(product.price)}
         </span>
         <button
@@ -172,7 +172,7 @@ export default function ProductCard({ product, onSelect, akrabArea, showQuotaDet
           disabled={outOfStock}
           onClick={() => onSelect(product)}
           aria-label={`Beli ${isAkrab ? cardTitle : product.name}, ${formatRupiah(product.price)}${outOfStock ? ", stok habis" : ""}`}
-          className="px-2.5 py-1.5 shrink-0 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[10px] font-black flex items-center gap-1 transition-all shadow-sm shadow-blue-600/30 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed"
+          className="px-2.5 py-1.5 shrink-0 bg-[#17352B] hover:bg-[#9C4A24] text-[#FAF7F0] rounded-lg text-[10px] font-black flex items-center gap-1 transition-all shadow-sm shadow-black/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B85C33] disabled:cursor-not-allowed"
         >
           <Zap className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
           {outOfStock ? "Habis" : "Beli"}

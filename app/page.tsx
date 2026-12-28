@@ -161,15 +161,36 @@ export default function Home() {
   }, [allProducts, detectedOperator, akrabProducts]);
 
   return (
-    <div className="min-h-screen bg-[#060e1c] text-white">
+    <div className="min-h-screen bg-[#FAF7F0] text-[#17352B]">
       <Header totalStock={allProducts.length} isLive={isLive} />
+
+      {/* Hero referensi desain: ruang lega, judul serif, satu aksen sienna */}
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-2">
+        <span className="rise inline-block border border-[#DDD5C4] bg-white rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9C4A24]">
+          Arwani Store
+        </span>
+        <h1
+          className="rise font-serif-display font-medium text-4xl sm:text-6xl leading-[1.03] text-[#17352B] mt-5 max-w-3xl"
+          style={{ animationDelay: "0.08s" }}
+        >
+          Kuota, masa aktif, token.{" "}
+          <em className="text-[#B85C33]">Tanpa ribet.</em>
+        </h1>
+        <p
+          className="rise text-base sm:text-lg leading-relaxed text-[#4A5A52] mt-4 max-w-xl"
+          style={{ animationDelay: "0.16s" }}
+        >
+          Pilih provider, lihat paketnya, bayar QRIS atau GoPay, lalu
+          konfirmasi lewat WhatsApp. Ringan dibuka di HP.
+        </p>
+      </section>
 
       {/* Main layout: 1-col mobile, 2-col desktop */}
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="lg:grid lg:grid-cols-[320px_1fr] lg:gap-6">
 
           {/* ── SIDEBAR (desktop) / TOP SECTION (mobile) ── */}
-          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start lg:bg-[#060e1c] lg:pb-2">
+          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start lg:bg-[#FAF7F0] lg:pb-2">
             {/* Phone input */}
             <PhoneOperatorInput
               phoneNumber={phoneNumber}
@@ -180,17 +201,17 @@ export default function Home() {
             />
 
             {/* Stock status card */}
-            <div className="bg-[#0d1b30] border border-white/8 rounded-2xl p-4 space-y-3">
+            <div className="bg-white border border-[#DDD5C4] rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Package className="w-4 h-4 text-blue-400" />
-                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Status Stok Server</span>
+                  <Package className="w-4 h-4 text-[#9C4A24]" />
+                  <span className="text-xs font-bold text-[#4A5A52] uppercase tracking-wider">Status Stok Server</span>
                 </div>
                 <button
                   onClick={loadProducts}
                   disabled={isLoading}
                   aria-label="Muat ulang stok produk"
-                  className="p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  className="p-2.5 min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-[#F3EDE0] hover:bg-[#F3EDE0] text-[#5C6B62] hover:text-[#9C4A24] transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B85C33]"
                   title="Refresh stok"
                 >
                   <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />
@@ -200,17 +221,17 @@ export default function Home() {
               {isLoading ? (
                 <div className="space-y-2">
                   {[1, 2, 3].map(i => (
-                    <div key={i} className="h-4 bg-white/5 rounded animate-pulse" />
+                    <div key={i} className="h-4 bg-[#F3EDE0] rounded animate-pulse" />
                   ))}
                 </div>
               ) : (
                 <>
                   {/* Total stock row */}
-                  <div className="flex items-center justify-between py-2 border-b border-white/5">
-                    <span className="text-[11px] text-slate-400">Total Produk Live</span>
+                  <div className="flex items-center justify-between py-2 border-b border-[#DDD5C4]">
+                    <span className="text-[11px] text-[#5C6B62]">Total Produk Live</span>
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-xs font-black text-emerald-400">{allProducts.length} produk</span>
+                      <span className="text-xs font-black text-emerald-700">{allProducts.length} produk</span>
                     </div>
                   </div>
 
@@ -219,8 +240,8 @@ export default function Home() {
                     const count = allProducts.filter(p => p.operator === op).length;
                     return (
                       <div key={op} className="flex items-center justify-between">
-                        <span className="text-[11px] text-slate-400">{op}</span>
-                        <span className="text-[11px] font-bold text-white font-mono">
+                        <span className="text-[11px] text-[#5C6B62]">{op}</span>
+                        <span className="text-[11px] font-bold text-[#17352B] font-mono">
                           {count} paket
                         </span>
                       </div>
@@ -228,7 +249,7 @@ export default function Home() {
                   })}
 
                   {lastUpdated && (
-                    <p className="text-[10px] text-slate-400 pt-1 border-t border-white/5">
+                    <p className="text-[10px] text-[#5C6B62] pt-1 border-t border-[#DDD5C4]">
                       Diperbarui pukul {lastUpdated}
                     </p>
                   )}
@@ -259,32 +280,32 @@ export default function Home() {
               />
             </div>
 
-            <h1 className="text-base sm:text-lg font-black text-white leading-tight">
+            <h2 className="text-base sm:text-lg font-black text-[#17352B] leading-tight">
               Paket Data &amp; Produk Digital
-            </h1>
+            </h2>
 
             {/* Search + filter row */}
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                <label htmlFor="home-search" className="block text-[11px] font-bold text-slate-300 mb-1.5">
+                <label htmlFor="home-search" className="block text-[11px] font-bold text-[#4A5A52] mb-1.5">
                   Cari paket data
                 </label>
                 <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#5C6B62] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="home-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari paket (10GB, unlimited...)"
-                  className="w-full min-h-11 bg-[#0d1b30] border border-white/8 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-slate-400 focus:border-blue-500"
+                  className="w-full min-h-11 bg-white border border-[#DDD5C4] rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#17352B] placeholder-[#7A857E] focus:border-[#B85C33]"
                 />
                 </div>
               </div>
               {(detectedOperator || searchQuery || activeCategory !== "Semua") && (
                 <button
                   onClick={() => { setDetectedOperator(""); setSearchQuery(""); setActiveCategory("Semua"); }}
-                  className="px-3 py-2.5 min-h-11 self-end bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white transition-colors whitespace-nowrap"
+                  className="px-3 py-2.5 min-h-11 self-end bg-[#F3EDE0] hover:bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl text-[10px] font-bold text-[#5C6B62] hover:text-[#9C4A24] transition-colors whitespace-nowrap"
                 >
                   Reset
                 </button>
@@ -293,11 +314,11 @@ export default function Home() {
 
             {/* Result summary */}
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#5C6B62]">
                 {detectedOperator ? `Paket ${detectedOperator}` : "Semua operator"} •{" "}
                 {activeCategory !== "Semua" ? activeCategory : "semua kategori"}
               </span>
-              <span className="text-[10px] font-bold text-slate-400 font-mono">
+              <span className="text-[10px] font-bold text-[#5C6B62] font-mono">
                 {shownCount} paket
               </span>
             </div>
@@ -305,7 +326,7 @@ export default function Home() {
             {loadError && (
               <div
                 role="alert"
-                className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-300 flex items-center justify-between gap-3"
+                className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-700 flex items-center justify-between gap-3"
               >
                 <span className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -314,7 +335,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={loadProducts}
-                  className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-200 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                  className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-800 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                 >
                   Coba Lagi
                 </button>
@@ -325,11 +346,11 @@ export default function Home() {
             {isLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="bg-[#0d1b30] border border-white/8 rounded-2xl p-3.5 h-44 animate-pulse space-y-2">
-                    <div className="h-3 bg-white/8 rounded w-2/3" />
-                    <div className="h-5 bg-white/8 rounded w-3/4 mt-2" />
-                    <div className="h-3 bg-white/8 rounded w-1/2" />
-                    <div className="h-7 bg-white/8 rounded-lg w-full mt-auto" />
+                  <div key={i} className="bg-white border border-[#DDD5C4] rounded-2xl p-3.5 h-44 animate-pulse space-y-2">
+                    <div className="h-3 bg-[#F3EDE0] rounded w-2/3" />
+                    <div className="h-5 bg-[#F3EDE0] rounded w-3/4 mt-2" />
+                    <div className="h-3 bg-[#F3EDE0] rounded w-1/2" />
+                    <div className="h-7 bg-[#F3EDE0] rounded-lg w-full mt-auto" />
                   </div>
                 ))}
               </div>
@@ -337,7 +358,7 @@ export default function Home() {
               <div className="space-y-4">
                 {akrabProducts.length > 0 && (
                   <section aria-label="Paket Akrab terlaris">
-                    <h2 className="flex items-center gap-1.5 text-sm font-black text-amber-300 mb-2">
+                    <h2 className="flex items-center gap-1.5 text-sm font-black text-[#9C4A24] mb-2">
                       <Flame className="w-4 h-4" aria-hidden="true" />
                       Terlaris · Paket Akrab
                     </h2>
@@ -351,11 +372,11 @@ export default function Home() {
                 )}
                 {masaAktifProducts.length > 0 && (
                   <section aria-label="Perpanjangan masa aktif">
-                    <h2 className="flex items-center gap-1.5 text-sm font-black text-sky-300 mb-1">
+                    <h2 className="flex items-center gap-1.5 text-sm font-black text-[#9C4A24] mb-1">
                       <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                       Perpanjangan Masa Aktif
                     </h2>
-                    <p className="text-[11px] text-slate-400 mb-2">
+                    <p className="text-[11px] text-[#5C6B62] mb-2">
                       Khusus menambah masa berlaku kartu agar tidak terblokir, tanpa kuota data.
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
@@ -368,7 +389,7 @@ export default function Home() {
                 {otherProducts.length > 0 && (
                   <section aria-label="Paket lainnya">
                     {(akrabProducts.length > 0 || masaAktifProducts.length > 0) && (
-                      <h2 className="text-sm font-black text-white mb-2">
+                      <h2 className="text-sm font-black text-[#17352B] mb-2">
                         Paket Lainnya
                       </h2>
                     )}
@@ -381,15 +402,15 @@ export default function Home() {
                 )}
               </div>
             ) : (
-              <div className="bg-[#0d1b30] border border-white/8 rounded-2xl p-10 text-center space-y-3 mt-4">
-                <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mx-auto">
-                  <AlertCircle className="w-5 h-5 text-slate-400" />
+              <div className="bg-white border border-[#DDD5C4] rounded-2xl p-10 text-center space-y-3 mt-4">
+                <div className="w-10 h-10 rounded-full bg-[#F3EDE0] flex items-center justify-center mx-auto">
+                  <AlertCircle className="w-5 h-5 text-[#5C6B62]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-[#17352B]">
                     {loadError && allProducts.length === 0 ? "Produk belum dapat dimuat" : "Tidak ada paket"}
                   </h3>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[#5C6B62] mt-1">
                     {loadError && allProducts.length === 0
                       ? "Periksa koneksi lalu coba muat ulang."
                       : "Coba ubah filter atau pilih operator lain."}
@@ -397,7 +418,7 @@ export default function Home() {
                 </div>
                 <button
                   onClick={() => { setActiveCategory("Semua"); setSearchQuery(""); setDetectedOperator(""); }}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors"
+                  className="px-4 py-2 bg-[#17352B] hover:bg-[#9C4A24] text-[#FAF7F0] rounded-xl text-xs font-bold transition-colors"
                 >
                   Reset Filter
                 </button>

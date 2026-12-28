@@ -180,18 +180,18 @@ function CatalogContent() {
   const showAkrabDetail = searchQuery.trim() !== "" || akrabArea !== null;
 
   return (
-    <div className="min-h-screen bg-[#081225] px-4 py-5 pb-28 text-white space-y-4">
+    <div className="min-h-screen bg-[#FAF7F0] px-4 py-5 pb-28 text-[#17352B] space-y-4">
       {/* Top Header */}
       <div className="flex items-center gap-3">
         <Link
           href="/"
-          className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors text-slate-300 hover:text-white"
+          className="p-2 bg-[#F3EDE0] hover:bg-[#F3EDE0] border border-[#DDD5C4] rounded-xl transition-colors text-[#4A5A52] hover:text-[#9C4A24]"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
           <h1 className="text-base font-black tracking-wide">Katalog Produk Tersedia</h1>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-[#5C6B62]">
             Semua produk dari server pusat. Produk yang habis ditandai pada kartunya.
           </p>
         </div>
@@ -199,7 +199,7 @@ function CatalogContent() {
 
       {/* Operator Filter Horizontal Scroll */}
       <div>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2 px-1">
+        <span className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wider block mb-2 px-1">
           Pilih Layanan / Operator
         </span>
         <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
@@ -212,8 +212,8 @@ function CatalogContent() {
                 onClick={() => setActiveOperator(op)}
                 className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
                   isSelected
-                    ? "bg-blue-600 border-blue-500 text-white shadow-md shadow-blue-600/30"
-                    : "bg-[#0e1a34] border-white/10 text-slate-300 hover:text-white"
+                    ? "bg-[#17352B] border-[#B85C33] text-[#FAF7F0] shadow-md shadow-black/10"
+                    : "bg-white border-[#DDD5C4] text-[#4A5A52] hover:text-[#9C4A24]"
                 }`}
               >
                 {op !== "Semua" && (
@@ -236,7 +236,7 @@ function CatalogContent() {
 
       {/* Category Filter Horizontal Scroll */}
       <div>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2 px-1">
+        <span className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wider block mb-2 px-1">
           Kategori Paket
         </span>
         <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
@@ -249,8 +249,8 @@ function CatalogContent() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                   isSelected
-                    ? "bg-blue-500/20 border-blue-400 text-blue-300 font-bold"
-                    : "bg-[#0e1a34] border-white/5 text-slate-400 hover:text-white"
+                    ? "bg-[#B85C33]/15 border-blue-400 text-[#9C4A24] font-bold"
+                    : "bg-white border-[#DDD5C4] text-[#5C6B62] hover:text-[#9C4A24]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -264,13 +264,13 @@ function CatalogContent() {
       {/* Search Input & Sort */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#5C6B62] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kuota (misal: 15 GB, 28 hari)..."
-            className="w-full bg-[#0e1a34] border border-white/10 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            className="w-full bg-white border border-[#DDD5C4] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#17352B] placeholder-[#7A857E] focus:outline-none focus:border-[#B85C33]"
           />
         </div>
 
@@ -278,7 +278,7 @@ function CatalogContent() {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
           aria-label="Urutkan paket kuota"
-          className="bg-[#0e1a34] border border-white/10 rounded-2xl px-3 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
+          className="bg-white border border-[#DDD5C4] rounded-2xl px-3 py-2.5 text-xs text-[#33473D] outline-none focus:border-[#B85C33]"
         >
           <option value="Default">Urutan Default</option>
           <option value="Termurah">Termurah</option>
@@ -288,7 +288,7 @@ function CatalogContent() {
       </div>
 
       {/* Info Count */}
-      <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+      <div className="flex items-center justify-between text-[11px] text-[#5C6B62] px-1">
         <span>Menampilkan {akrabProducts.length + filteredProducts.length} produk</span>
         {(activeOperator !== "Semua" || activeCategory !== "Semua" || searchQuery) && (
           <button
@@ -297,7 +297,7 @@ function CatalogContent() {
               setActiveCategory("Semua");
               setSearchQuery("");
             }}
-            className="text-blue-400 hover:text-blue-300 font-bold"
+            className="text-[#9C4A24] hover:text-[#9C4A24] font-bold"
           >
             Reset Filter
           </button>
@@ -308,7 +308,7 @@ function CatalogContent() {
       {loadError && (
         <div
           role="alert"
-          className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-400 flex items-center justify-between gap-2"
+          className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl text-xs text-red-600 flex items-center justify-between gap-2"
         >
           <span className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -317,7 +317,7 @@ function CatalogContent() {
           <button
             type="button"
             onClick={fetchProducts}
-            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-200 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 rounded-lg font-bold text-red-800 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
           >
             Coba Lagi
           </button>
@@ -329,11 +329,11 @@ function CatalogContent() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="bg-[#0e1a34] border border-white/10 rounded-3xl p-4 h-52 animate-pulse space-y-3"
+              className="bg-white border border-[#DDD5C4] rounded-3xl p-4 h-52 animate-pulse space-y-3"
             >
-              <div className="h-5 bg-white/10 rounded-lg w-1/2"></div>
-              <div className="h-4 bg-white/10 rounded-lg w-3/4"></div>
-              <div className="h-8 bg-white/10 rounded-xl w-full mt-6"></div>
+              <div className="h-5 bg-[#F3EDE0] rounded-lg w-1/2"></div>
+              <div className="h-4 bg-[#F3EDE0] rounded-lg w-3/4"></div>
+              <div className="h-8 bg-[#F3EDE0] rounded-xl w-full mt-6"></div>
             </div>
           ))}
         </div>
@@ -341,7 +341,7 @@ function CatalogContent() {
         <>
           {akrabProducts.length > 0 && (
             <section aria-label="Paket Akrab terlaris" className="space-y-3">
-              <h2 className="flex items-center gap-1.5 text-sm font-black text-amber-300">
+              <h2 className="flex items-center gap-1.5 text-sm font-black text-[#9C4A24]">
                 <Flame className="w-4 h-4" aria-hidden="true" />
                 Terlaris · Paket Akrab
               </h2>
@@ -365,11 +365,11 @@ function CatalogContent() {
           {masaAktifProducts.length > 0 && (
             <section aria-label="Perpanjangan masa aktif" className="space-y-3">
               <div>
-                <h2 className="flex items-center gap-1.5 text-sm font-black text-sky-300">
+                <h2 className="flex items-center gap-1.5 text-sm font-black text-[#9C4A24]">
                   <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                   Perpanjangan Masa Aktif
                 </h2>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-[#5C6B62] mt-0.5">
                   Khusus menambah masa berlaku kartu agar tidak terblokir, tanpa kuota data.
                 </p>
               </div>
@@ -389,7 +389,7 @@ function CatalogContent() {
           )}
           {otherProducts.length > 0 &&
             (akrabProducts.length > 0 || masaAktifProducts.length > 0) && (
-              <h2 className="text-sm font-black text-white">Paket Lainnya</h2>
+              <h2 className="text-sm font-black text-[#17352B]">Paket Lainnya</h2>
             )}
           <div className="grid grid-cols-2 gap-3">
             {otherProducts.map((p) => (
@@ -406,9 +406,9 @@ function CatalogContent() {
           </div>
         </>
       ) : (
-        <div className="bg-[#0e1a34] border border-white/10 rounded-3xl p-8 text-center space-y-3 my-4">
-          <p className="text-sm font-bold text-white">Tidak ada paket yang cocok.</p>
-          <p className="text-xs text-slate-400">
+        <div className="bg-white border border-[#DDD5C4] rounded-3xl p-8 text-center space-y-3 my-4">
+          <p className="text-sm font-bold text-[#17352B]">Tidak ada paket yang cocok.</p>
+          <p className="text-xs text-[#5C6B62]">
             Coba ubah kata kunci, operator, atau kategori yang dipilih.
           </p>
         </div>
@@ -429,8 +429,8 @@ export default function SemuaProdukPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#081225] flex items-center justify-center text-white">
-          <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+        <div className="min-h-screen bg-[#FAF7F0] flex items-center justify-center text-[#17352B]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#9C4A24]" />
         </div>
       }
     >

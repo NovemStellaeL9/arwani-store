@@ -15,9 +15,12 @@ Reliable, transparent, swift, and respectful. No artificial hype, no fake social
 - **MOTION**: 1 (Calm. Purposeful micro-interactions, modals, and tab switches without decorative animations)
 
 ## Color Palette
-- Background: `#081225` (Dark default) / `#f8fafc` (Light mode)
-- Surfaces / Cards: `#0f1d38` with subtle border `rgba(255, 255, 255, 0.12)` / `#ffffff` with border `rgba(15, 23, 42, 0.1)`
-- Primary Action: `#2563eb` (Royal Blue)
+Desain referensi 27 Des 2026, diterapkan ke production 28 Des 2026 atas perintah Arwani: ruang lega kertas krem, hero serif, kartu bersih border tipis, animasi stagger blur-to-sharp tenang (prefers-reduced-motion dihormati).
+- Background: `#FAF7F0` (kertas krem)
+- Surfaces / Cards: `#ffffff` with border `#DDD5C4`
+- Ink: `#17352B`, aksen sienna `#B85C33` (teks kecil `#9C4A24` untuk kontras)
+- Primary Action: `#17352B`, hover `#9C4A24`
+- Hero: judul serif Georgia "Kuota, masa aktif, token. Tanpa ribet." 
 - Success / Ready: `#10b981` (Emerald)
 - Notice / Low Stock: `#f59e0b` (Amber)
 - Error / Sold Out: `#ef4444` (Rose)

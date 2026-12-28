@@ -21,7 +21,7 @@ export default function ClientLayoutWrapper({
   }, []);
 
   return (
-    <div className="bg-[#060e1c] min-h-screen text-white font-sans">
+    <div className="bg-[#FAF7F0] min-h-screen text-[#17352B] font-sans">
       <main className="w-full pb-24">{children}</main>
 
       <Footer />
